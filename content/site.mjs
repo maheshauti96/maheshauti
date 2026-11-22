@@ -7,11 +7,13 @@ export const site = Object.freeze({
     name: "Mahesh Auti",
     who: "I help founders go from idea to launch.",
     headline: ["I help founders go", "from", "idea to launch."],
-    eyebrow: "Engineer. Builder. In the details.",
+    eyebrow: "Engineer · Builder · In the details",
     how: "Full-stack engineering, AI agents, and orchestration systems.",
-    intro: "Leading engineering at Quattr, and partnering with founders on AI architecture, working prototypes, and 0-to-1 launches.",
-    location: "India",
-    aside: "Open-source macOS tools and agent systems.",
+    intro:
+      "Leading engineering at Quattr by day—and partnering with founders on AI architecture, tactile prototypes, and 0-to-1 products that hold up under real use.",
+    location: "Pune, India · Remote",
+    railLocation: "India / Remote",
+    aside: "Open-source macOS tools & agent systems",
     photo: {
       src: "/img/mahesh-natural.jpg",
       alt: "Mahesh Auti",
@@ -30,10 +32,17 @@ export const site = Object.freeze({
   products: [
     {
       name: "VortexFlow",
-      tag: "macOS window switcher · MIT",
+      tag: "macOS Window Switcher",
+      badge: "MIT",
+      shortTag: "macOS · MIT",
       oneLiner:
-        "Your windows, one shortcut away. A free macOS switcher that keeps your next window within reach, with a mouse button or keyboard shortcut.",
-      details: ["Free & open source", "No account", "No telemetry"],
+        "Your windows, one shortcut away. A spatial radial overlay that replaces linear ⌘-Tab hunting with muscle-memory flicks from a mouse button or keyboard shortcut.",
+      specs: [
+        { label: "Platform", value: "Native macOS" },
+        { label: "Privacy", value: "Zero telemetry" },
+        { label: "Access", value: "Free, no account" },
+        { label: "Interaction", value: "Mouse & shortcut" },
+      ],
       action: "Explore VortexFlow",
       status: "live",
       url: "https://vortexflow.io/",
@@ -43,14 +52,16 @@ export const site = Object.freeze({
     },
     {
       name: "Limbo",
-      tag: "macOS AI agent monitor",
+      tag: "macOS AI Agent Monitor",
+      badge: "Open Source",
+      shortTag: "macOS · Agents",
       oneLiner:
-        "Every AI agent session on your Mac, grouped by what it needs from you. Track Claude, ChatGPT, Cursor, Antigravity, and Orca in a keep-on-top window, a one-line strip, or the menu bar.",
-      details: [
-        "Answer from cards",
-        "6 layouts & glows",
-        "Local signals only",
-        "Open source",
+        "Every AI agent session on your Mac, grouped by what it needs from you. Track Claude, ChatGPT, Cursor, Antigravity, and Orca from a keep-on-top window, a cinema-safe one-line strip, or the menu bar.",
+      specs: [
+        { label: "Agents", value: "5 AI tools unified" },
+        { label: "Cards", value: "Answer straight in app" },
+        { label: "Layouts", value: "6 shapes & edge glows" },
+        { label: "Signals", value: "Read-only local files" },
       ],
       action: "View Limbo on GitHub",
       status: "live",
@@ -64,25 +75,29 @@ export const site = Object.freeze({
   foundations: [
     {
       code: "01",
-      lens: "AI",
+      lens: "AI Systems",
+      glyph: "loop",
       title: "AI-First Thinking",
-      body: "I don't bolt a model onto a finished app. I start by asking what an agent should run, what a human should decide, and how we'll know it worked.",
+      body: "I don't bolt a model onto a finished app. I start by asking what an agent should run, what a human should decide, and how we'll prove it worked.",
     },
     {
       code: "02",
-      lens: "USER",
+      lens: "Human Latency",
+      glyph: "ripple",
       title: "User Perspective",
       body: "I start from the person who has to use it. If the click, the wait, or the error doesn't make sense to them, the rest of the stack doesn't matter.",
     },
     {
       code: "03",
-      lens: "HANDS",
+      lens: "Hands-On Craft",
+      glyph: "terminal",
       title: "Still in the Code",
-      body: "A title doesn't move me off the keyboard. I lead by writing the system, including the agents, the full stack, and the path that has to work.",
+      body: "A title doesn't move me off the keyboard. I lead by writing the system—the agents, the full stack, and the critical path that has to hold up.",
     },
     {
       code: "04",
-      lens: "FINISH",
+      lens: "End-to-End",
+      glyph: "arc",
       title: "Own It Through Launch",
       body: "I stay with a problem until real users can rely on it. Architecture, edge cases, and release—no throwing the hard parts over a wall.",
     },
@@ -183,17 +198,25 @@ export const site = Object.freeze({
     },
   ],
   inbound: {
-    eyebrow: "BUILDING SOMETHING NEW?",
+    eyebrow: "Building Something New?",
     headline: ["Working on an AI product?", "Let's talk."],
     body: "Send me what you're building, where you're stuck, or what you want to ship next. Always happy to trade notes with founders.",
+    scopes: [
+      "AI Architecture",
+      "Agent Orchestration",
+      "0 → 1 Prototypes",
+      "Full-Stack Launch",
+    ],
   },
   blog: {
     title: "Notes from the work.",
-    description: "Thoughts on AI, engineering, and the decisions behind building useful products.",
+    description:
+      "Essays on AI evaluation, agent systems, and engineering judgment—published on LinkedIn.",
   },
   // Add a published post here. The blog and homepage sort entries by date.
   writing: [
     {
+      topic: "Evals",
       title:
         "The Evaluation Bottleneck: Why Judging AI Output Is Now the Hardest Part of the Job",
       href: "https://www.linkedin.com/pulse/evaluation-bottleneck-why-judging-ai-output-now-hardest-mahesh-auti-gldjf",
@@ -201,12 +224,14 @@ export const site = Object.freeze({
       dek: "Generation is cheap. The job is proving the output is right.",
     },
     {
+      topic: "Context",
       title: "Stop Underestimating AI Models",
       href: "https://www.linkedin.com/pulse/stop-underestimating-ai-models-mahesh-auti-blmuf",
       date: "2026-07-21",
       dek: "The bottleneck is describing the situation, not the model.",
     },
     {
+      topic: "Judgment",
       title:
         "AI Isn't Just Making Us Work Faster. It's Forcing Us to Think at a Higher Level.",
       href: "https://www.linkedin.com/pulse/ai-isnt-just-making-us-work-faster-its-forcing-think-higher-auti-vlr8f",
