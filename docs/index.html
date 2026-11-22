@@ -19,7 +19,7 @@
   <meta name="theme-color" content="#101514">
   <meta name="color-scheme" content="dark light">
   <script>(function(){var t="dark";try{var s=localStorage.getItem("ma-theme");if(s==="light"||s==="dark")t=s}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
-  <link rel="stylesheet" href="/css/site.css?v=6e398d73d8">
+  <link rel="stylesheet" href="/css/site.css?v=96fe730a28">
   <script src="/js/vortex-glass.js?v=f9d1ca8f6d" defer></script>
   <script src="/js/vortex-spiral.js?v=bf9c24b828" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mahesh Auti","url":"https://maheshauti.com","image":"https://maheshauti.com/img/mahesh-natural.jpg","jobTitle":"Acting Engineering Manager","worksFor":{"@type":"Organization","name":"Quattr","url":"https://www.quattr.com/"},"sameAs":["https://x.com/MaheshBauti","https://www.linkedin.com/in/mahesh-auti-867b68118/","https://github.com/maheshauti96","https://vortexflow.io/"],"knowsAbout":["full-stack development","AI agents","agent orchestration"]}</script>
@@ -83,47 +83,110 @@
         <p class="feature-links"><a href="https://vortexflow.io/" rel="noopener">Explore VortexFlow <span aria-hidden="true">↗</span></a><a class="quiet" href="https://github.com/maheshauti96/VortexFlow" rel="noopener">Source ↗</a></p>
       </div>
       <div class="feature-demo"><div class="screen">
-        <div class="screen-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>VortexFlow · spiral overlay</span><span class="demo-label">Interactive demo</span></div>
+        <div class="screen-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-screen-title>VortexFlow · spiral overlay</span><span class="demo-label">Interactive demo</span></div>
         <div class="screen-body"><div class="spiral-stage"><vortex-spiral glass appearance="dark" instant static nohint></vortex-spiral></div></div>
         <p class="screen-note">Hover or tap a window to preview it in the hub.</p>
       </div></div>
     </article><article class="feature" id="limbo">
       <div class="feature-copy">
-        <div class="feature-top"><span class="plate ink"><img src="/img/products/limbo.svg" alt="" width="56" height="56"></span><span class="project-number">02 / OPEN SOURCE</span></div>
-        <p class="eyebrow">Coding agent session board</p>
+        <div class="feature-top"><span class="plate full"><img src="/img/products/limbo.svg" alt="" width="56" height="56"></span><span class="project-number">02 / OPEN SOURCE</span></div>
+        <p class="eyebrow">macOS AI agent monitor</p>
         <h3><a href="https://github.com/maheshauti96/Limbo" rel="noopener">Limbo</a></h3>
-        <p class="feature-desc">A little clarity when your agents are busy. Follow Cursor, Claude, Grok, and Codex sessions together, right from your macOS menu bar.</p>
-        <ul class="product-details"><li>Local signals only</li><li>Open source</li><li>Built for macOS</li></ul>
+        <p class="feature-desc">Every AI agent session on your Mac, grouped by what it needs from you. Track Claude, ChatGPT, Cursor, Antigravity, and Orca in a keep-on-top window, a one-line strip, or the menu bar.</p>
+        <ul class="product-details"><li>Answer from cards</li><li>6 layouts &amp; glows</li><li>Local signals only</li><li>Open source</li></ul>
         <p class="feature-links"><a href="https://github.com/maheshauti96/Limbo" rel="noopener">View Limbo on GitHub <span aria-hidden="true">↗</span></a></p>
       </div>
       <div class="feature-demo"><div class="screen">
-        <div class="screen-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Limbo · menu bar</span><span class="demo-label">Interactive demo</span></div>
-        <div class="screen-body"><div class="stream" data-sessions><button type="button" class="stream-row is-on" aria-pressed="true" data-session="cursor" data-tone="run">
-          <span class="stream-dot"></span>
-          <img class="provider-icon" src="/img/logos/cursor.png" alt="" width="18" height="18">
-          <strong>Cursor</strong>
-          <span class="proj">site-redesign</span>
-          <span class="st">running</span>
-        </button><button type="button" class="stream-row" aria-pressed="false" data-session="claude" data-tone="idle">
-          <span class="stream-dot"></span>
-          <img class="provider-icon" src="/img/logos/claude.png" alt="" width="18" height="18">
-          <strong>Claude</strong>
-          <span class="proj">analytics-pipeline</span>
-          <span class="st">idle</span>
-        </button><button type="button" class="stream-row" aria-pressed="false" data-session="grok" data-tone="stream">
-          <span class="stream-dot"></span>
-          <img class="provider-icon" src="/img/logos/grok.png" alt="" width="18" height="18">
-          <strong>Grok Build</strong>
-          <span class="proj">portfolio-research</span>
-          <span class="st">stream</span>
-        </button><button type="button" class="stream-row" aria-pressed="false" data-session="codex" data-tone="work">
-          <span class="stream-dot"></span>
-          <img class="provider-icon" src="/img/logos/codex.svg" alt="" width="18" height="18">
-          <strong>Codex</strong>
-          <span class="proj">eval-harness</span>
-          <span class="st">active</span>
-        </button></div></div>
-        <p class="screen-note" data-session-log role="status" aria-live="polite" aria-atomic="true">Cursor is working on site-redesign. Select a session to explore this demo.</p>
+        <div class="screen-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-screen-title>Limbo · keep-on-top window</span><span class="demo-label">Interactive demo</span></div>
+        <div class="screen-body"><div class="limbo-demo" data-limbo-demo data-layout="list" data-glow="waiting">
+          <div class="limbo-head">
+            <img class="limbo-mark" src="/img/products/limbo.svg" alt="" width="20" height="20">
+            <div class="limbo-counts" role="group" aria-label="Filter sessions">
+              <button type="button" class="limbo-chip" data-limbo-filter="running" aria-pressed="false"><i class="limbo-dot is-run" aria-hidden="true"></i><span data-limbo-count="running">3</span> running</button>
+              <button type="button" class="limbo-chip is-wait" data-limbo-filter="waiting" aria-pressed="false"><i class="limbo-dot-bang" aria-hidden="true">!</i><span data-limbo-count="waiting">1</span> needs you</button>
+              <button type="button" class="limbo-chip is-snoozed" data-limbo-reset hidden aria-label="Reset demo sessions">Reset</button>
+            </div>
+            <div class="limbo-mode" role="group" aria-label="Window layout">
+              <button type="button" class="is-on" data-limbo-layout="list" aria-pressed="true">List</button>
+              <button type="button" data-limbo-layout="strip" aria-pressed="false">Strip</button>
+            </div>
+          </div>
+          <div class="limbo-list" data-limbo-list>
+            <div class="limbo-group" data-limbo-group="waiting">
+              <p class="limbo-sec"><span>Waiting on you</span><b data-limbo-group-count="waiting">1</b><i></i></p>
+              <div class="limbo-card" data-limbo-item="claude-checkout">
+                <div class="limbo-card-top">
+                  <span class="limbo-avatar"><img src="/img/logos/claude.png" alt="" width="22" height="22"><span class="limbo-badge is-wait" aria-hidden="true">!</span></span>
+                  <span class="limbo-card-title">Fix the flaky checkout test</span>
+                  <time class="limbo-time">now</time>
+                </div>
+                <p class="limbo-q">Commit and push this change?</p>
+                <div class="limbo-actions"><button type="button" class="limbo-act is-primary" data-limbo-answer="Commit and push">Commit and push <span aria-hidden="true">↗</span></button><button type="button" class="limbo-act" data-limbo-answer="Not yet">Not yet <span aria-hidden="true">↗</span></button></div>
+              </div>
+            </div>
+            <div class="limbo-group" data-limbo-group="running">
+              <p class="limbo-sec"><span>Running</span><b data-limbo-group-count="running">3</b><i></i></p>
+              <div class="limbo-rows"><button type="button" class="limbo-row is-running" data-limbo-item="cursor-scripts" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/cursor.png" alt="" width="22" height="22"><span class="limbo-badge is-run" aria-hidden="true"></span></span>
+                <span class="limbo-row-text"><strong>Tidy the build scripts</strong><span class="limbo-sub">Read Makefile, build.sh</span></span>
+                <time class="limbo-time">5m</time>
+              </button><button type="button" class="limbo-row is-running" data-limbo-item="chatgpt-payments" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/codex.svg" alt="" width="22" height="22"><span class="limbo-badge is-run" aria-hidden="true"></span></span>
+                <span class="limbo-row-text"><strong>Refactor the payments client</strong><span class="limbo-sub">Running a command</span></span>
+                <time class="limbo-time">3m</time>
+              </button><button type="button" class="limbo-row is-running" data-limbo-item="antigravity-pipeline" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/antigravity.png" alt="" width="22" height="22"><span class="limbo-badge is-run" aria-hidden="true"></span></span>
+                <span class="limbo-row-text"><strong>Profile the image pipeline</strong><span class="limbo-sub">Running</span></span>
+                <time class="limbo-time">1m 30s</time>
+              </button></div>
+            </div>
+            <div class="limbo-group" data-limbo-group="finished">
+              <p class="limbo-sec"><span>Finished</span><b data-limbo-group-count="finished">1</b><i></i></p>
+              <div class="limbo-rows">
+                <button type="button" class="limbo-row is-finished" data-limbo-item="claude-checkout" data-limbo-answered-row hidden aria-pressed="false">
+                  <span class="limbo-avatar"><img src="/img/logos/claude.png" alt="" width="22" height="22"><span class="limbo-badge is-done" aria-hidden="true">✓</span></span>
+                  <span class="limbo-row-text"><strong>Fix the flaky checkout test</strong><span class="limbo-pill-tag" data-limbo-answered-tag>Answered</span></span>
+                  <time class="limbo-time">now</time>
+                </button><button type="button" class="limbo-row is-finished" data-limbo-item="orca-release" aria-pressed="false">
+                  <span class="limbo-avatar"><img src="/img/logos/orca.png" alt="" width="22" height="22"><span class="limbo-badge is-done" aria-hidden="true">✓</span></span>
+                  <span class="limbo-row-text"><strong>Ship release notes</strong></span>
+                  <time class="limbo-time">18m</time>
+                </button>
+              </div>
+            </div>
+            <div class="limbo-filter-bar" data-limbo-filter-bar hidden>
+              <span data-limbo-filter-summary>Showing 1 of 5</span>
+              <button type="button" class="limbo-show-all" data-limbo-clear-filter>Show all</button>
+            </div>
+          </div>
+          <div class="limbo-strip" data-limbo-strip hidden>
+            <div class="limbo-strip-bar" role="group" aria-label="One-line strip sessions">
+              <img class="limbo-strip-mark" src="/img/products/limbo.svg" alt="" width="18" height="18"><span class="limbo-strip-sep" aria-hidden="true"></span><button type="button" class="limbo-strip-chip is-waiting is-on" data-limbo-strip-chip="claude-checkout" aria-pressed="true">
+                <span class="limbo-avatar"><img src="/img/logos/claude.png" alt="" width="22" height="22"><span class="limbo-badge is-wait" aria-hidden="true">!</span></span>
+                <span class="limbo-strip-name">Fix the flaky…</span>
+                <time>now</time>
+              </button><button type="button" class="limbo-strip-chip is-running" data-limbo-strip-chip="cursor-scripts" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/cursor.png" alt="" width="22" height="22"><span class="limbo-badge is-run" aria-hidden="true"></span></span>
+                <span class="limbo-strip-name">Tidy the build…</span>
+                <time>5m</time>
+              </button><button type="button" class="limbo-strip-chip is-running" data-limbo-strip-chip="chatgpt-payments" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/codex.svg" alt="" width="22" height="22"><span class="limbo-badge is-run" aria-hidden="true"></span></span>
+                <span class="limbo-strip-name">Refactor the…</span>
+                <time>3m</time>
+              </button><button type="button" class="limbo-strip-chip is-running" data-limbo-strip-chip="antigravity-pipeline" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/antigravity.png" alt="" width="22" height="22"><span class="limbo-badge is-run" aria-hidden="true"></span></span>
+                <span class="limbo-strip-name">Profile the…</span>
+                <time>1m 30s</time>
+              </button><span class="limbo-strip-sep" aria-hidden="true"></span><button type="button" class="limbo-strip-chip is-finished" data-limbo-strip-chip="orca-release" aria-pressed="false">
+                <span class="limbo-avatar"><img src="/img/logos/orca.png" alt="" width="22" height="22"><span class="limbo-badge is-done" aria-hidden="true">✓</span></span>
+                <span class="limbo-strip-name">Ship release…</span>
+                <time>18m</time>
+              </button>
+            </div>
+            <div class="limbo-popover" data-limbo-popover></div>
+          </div>
+        </div></div>
+        <p class="screen-note" data-session-log role="status" aria-live="polite" aria-atomic="true">Answer the waiting card, filter by state, or switch to the one-line strip.</p>
       </div></div>
     </article></div>
     </section>
@@ -273,6 +336,6 @@
     <a href="#overview" data-jump="overview">Back to top <span aria-hidden="true">↑</span></a>
   </footer>
   <nav class="tabbar" aria-label="Mobile navigation"><a href="#overview" data-jump="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="#shipped" data-jump="shipped"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>Work</span></a><a href="#track" data-jump="track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Experience</span></a><a href="/blog/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18 10l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg><span>Blog</span></a><a href="#inbound" data-jump="inbound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.2-4.2A8 8 0 1 1 21 12z"/></svg><span>Talk</span></a></nav>
-  <script src="/js/theme.js?v=8f78e5da67" defer></script>
+  <script src="/js/theme.js?v=dad9ece4ac" defer></script>
 </body>
 </html>

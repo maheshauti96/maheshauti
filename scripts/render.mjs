@@ -178,9 +178,10 @@ function jsonLd(site) {
   };
 }
 
-function plate(src, ink) {
+function plate(src, ink, full) {
   if (!src) return `<span class="plate plate-empty"></span>`;
-  return `<span class="plate${ink ? " ink" : ""}"><img src="${esc(src)}" alt="" width="56" height="56"></span>`;
+  const kind = full ? " full" : ink ? " ink" : "";
+  return `<span class="plate${kind}"><img src="${esc(src)}" alt="" width="56" height="56"></span>`;
 }
 
 function btn(href, kind, label, style, aria) {
@@ -190,18 +191,172 @@ function btn(href, kind, label, style, aria) {
 
 function screen(title, body, note) {
   return `<div class="screen">
-        <div class="screen-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(title)}</span><span class="demo-label">Interactive demo</span></div>
+        <div class="screen-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-screen-title>${esc(title)}</span><span class="demo-label">Interactive demo</span></div>
         <div class="screen-body">${body}</div>
         <p class="screen-note"${note.hook ? ` ${note.hook} role="status" aria-live="polite" aria-atomic="true"` : ""}>${esc(note.text)}</p>
       </div>`;
 }
 
-const SESSIONS = [
-  { id: "cursor", name: "Cursor", icon: "/img/logos/cursor.png", project: "site-redesign", status: "running", tone: "run" },
-  { id: "claude", name: "Claude", icon: "/img/logos/claude.png", project: "analytics-pipeline", status: "idle", tone: "idle" },
-  { id: "grok", name: "Grok Build", icon: "/img/logos/grok.png", project: "portfolio-research", status: "stream", tone: "stream" },
-  { id: "codex", name: "Codex", icon: "/img/logos/codex.svg", project: "eval-harness", status: "active", tone: "work" },
+const LIMBO_SESSIONS = [
+  {
+    id: "claude-checkout",
+    app: "Claude",
+    icon: "/img/logos/claude.png",
+    title: "Fix the flaky checkout test",
+    shortTitle: "Fix the flaky…",
+    question: "Commit and push this change?",
+    actions: ["Commit and push", "Not yet"],
+    state: "waiting",
+    time: "now",
+  },
+  {
+    id: "cursor-scripts",
+    app: "Cursor",
+    icon: "/img/logos/cursor.png",
+    title: "Tidy the build scripts",
+    shortTitle: "Tidy the build…",
+    detail: "Read Makefile, build.sh",
+    state: "running",
+    time: "5m",
+  },
+  {
+    id: "chatgpt-payments",
+    app: "ChatGPT",
+    icon: "/img/logos/codex.svg",
+    title: "Refactor the payments client",
+    shortTitle: "Refactor the…",
+    detail: "Running a command",
+    state: "running",
+    time: "3m",
+  },
+  {
+    id: "antigravity-pipeline",
+    app: "Antigravity",
+    icon: "/img/logos/antigravity.png",
+    title: "Profile the image pipeline",
+    shortTitle: "Profile the…",
+    detail: "Running",
+    state: "running",
+    time: "1m 30s",
+  },
+  {
+    id: "orca-release",
+    app: "Orca",
+    icon: "/img/logos/orca.png",
+    title: "Ship release notes",
+    shortTitle: "Ship release…",
+    detail: "Worktree · Orca",
+    state: "finished",
+    time: "18m",
+  },
 ];
+
+function limboBadge(state) {
+  if (state === "waiting") return `<span class="limbo-badge is-wait" aria-hidden="true">!</span>`;
+  if (state === "running") return `<span class="limbo-badge is-run" aria-hidden="true"></span>`;
+  return `<span class="limbo-badge is-done" aria-hidden="true">✓</span>`;
+}
+
+function limboAvatar(session, state = session.state) {
+  return `<span class="limbo-avatar"><img src="${esc(session.icon)}" alt="" width="22" height="22">${limboBadge(state)}</span>`;
+}
+
+function renderLimboDemo() {
+  const waiting = LIMBO_SESSIONS.find((s) => s.state === "waiting");
+  const running = LIMBO_SESSIONS.filter((s) => s.state === "running");
+  const finished = LIMBO_SESSIONS.filter((s) => s.state === "finished");
+  const activeChips = [waiting, ...running];
+
+  return `<div class="limbo-demo" data-limbo-demo data-layout="list" data-glow="waiting">
+          <div class="limbo-head">
+            <img class="limbo-mark" src="/img/products/limbo.svg" alt="" width="20" height="20">
+            <div class="limbo-counts" role="group" aria-label="Filter sessions">
+              <button type="button" class="limbo-chip" data-limbo-filter="running" aria-pressed="false"><i class="limbo-dot is-run" aria-hidden="true"></i><span data-limbo-count="running">${running.length}</span> running</button>
+              <button type="button" class="limbo-chip is-wait" data-limbo-filter="waiting" aria-pressed="false"><i class="limbo-dot-bang" aria-hidden="true">!</i><span data-limbo-count="waiting">1</span> needs you</button>
+              <button type="button" class="limbo-chip is-snoozed" data-limbo-reset hidden aria-label="Reset demo sessions">Reset</button>
+            </div>
+            <div class="limbo-mode" role="group" aria-label="Window layout">
+              <button type="button" class="is-on" data-limbo-layout="list" aria-pressed="true">List</button>
+              <button type="button" data-limbo-layout="strip" aria-pressed="false">Strip</button>
+            </div>
+          </div>
+          <div class="limbo-list" data-limbo-list>
+            <div class="limbo-group" data-limbo-group="waiting">
+              <p class="limbo-sec"><span>Waiting on you</span><b data-limbo-group-count="waiting">1</b><i></i></p>
+              <div class="limbo-card" data-limbo-item="${esc(waiting.id)}">
+                <div class="limbo-card-top">
+                  ${limboAvatar(waiting)}
+                  <span class="limbo-card-title">${esc(waiting.title)}</span>
+                  <time class="limbo-time">${esc(waiting.time)}</time>
+                </div>
+                <p class="limbo-q">${esc(waiting.question)}</p>
+                <div class="limbo-actions">${waiting.actions
+                  .map(
+                    (label, idx) =>
+                      `<button type="button" class="limbo-act${idx === 0 ? " is-primary" : ""}" data-limbo-answer="${esc(label)}">${esc(label)} <span aria-hidden="true">↗</span></button>`,
+                  )
+                  .join("")}</div>
+              </div>
+            </div>
+            <div class="limbo-group" data-limbo-group="running">
+              <p class="limbo-sec"><span>Running</span><b data-limbo-group-count="running">${running.length}</b><i></i></p>
+              <div class="limbo-rows">${running
+                .map(
+                  (row) => `<button type="button" class="limbo-row is-running" data-limbo-item="${esc(row.id)}" aria-pressed="false">
+                ${limboAvatar(row)}
+                <span class="limbo-row-text"><strong>${esc(row.title)}</strong><span class="limbo-sub">${esc(row.detail)}</span></span>
+                <time class="limbo-time">${esc(row.time)}</time>
+              </button>`,
+                )
+                .join("")}</div>
+            </div>
+            <div class="limbo-group" data-limbo-group="finished">
+              <p class="limbo-sec"><span>Finished</span><b data-limbo-group-count="finished">${finished.length}</b><i></i></p>
+              <div class="limbo-rows">
+                <button type="button" class="limbo-row is-finished" data-limbo-item="${esc(waiting.id)}" data-limbo-answered-row hidden aria-pressed="false">
+                  ${limboAvatar(waiting, "finished")}
+                  <span class="limbo-row-text"><strong>${esc(waiting.title)}</strong><span class="limbo-pill-tag" data-limbo-answered-tag>Answered</span></span>
+                  <time class="limbo-time">now</time>
+                </button>${finished
+                  .map(
+                    (row) => `<button type="button" class="limbo-row is-finished" data-limbo-item="${esc(row.id)}" aria-pressed="false">
+                  ${limboAvatar(row)}
+                  <span class="limbo-row-text"><strong>${esc(row.title)}</strong></span>
+                  <time class="limbo-time">${esc(row.time)}</time>
+                </button>`,
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="limbo-filter-bar" data-limbo-filter-bar hidden>
+              <span data-limbo-filter-summary>Showing 1 of 5</span>
+              <button type="button" class="limbo-show-all" data-limbo-clear-filter>Show all</button>
+            </div>
+          </div>
+          <div class="limbo-strip" data-limbo-strip hidden>
+            <div class="limbo-strip-bar" role="group" aria-label="One-line strip sessions">
+              <img class="limbo-strip-mark" src="/img/products/limbo.svg" alt="" width="18" height="18"><span class="limbo-strip-sep" aria-hidden="true"></span>${activeChips
+                .map(
+                  (row, idx) => `<button type="button" class="limbo-strip-chip is-${esc(row.state)}${idx === 0 ? " is-on" : ""}" data-limbo-strip-chip="${esc(row.id)}" aria-pressed="${idx === 0}">
+                ${limboAvatar(row)}
+                <span class="limbo-strip-name">${esc(row.shortTitle)}</span>
+                <time>${esc(row.time)}</time>
+              </button>`,
+                )
+                .join("")}<span class="limbo-strip-sep" aria-hidden="true"></span>${finished
+                  .map(
+                    (row) => `<button type="button" class="limbo-strip-chip is-finished" data-limbo-strip-chip="${esc(row.id)}" aria-pressed="false">
+                ${limboAvatar(row)}
+                <span class="limbo-strip-name">${esc(row.shortTitle)}</span>
+                <time>${esc(row.time)}</time>
+              </button>`,
+                  )
+                  .join("")}
+            </div>
+            <div class="limbo-popover" data-limbo-popover></div>
+          </div>
+        </div>`;
+}
 
 /** Keyed by `product.demo` in content/site.mjs. */
 const DEMOS = {
@@ -212,22 +367,10 @@ const DEMOS = {
       { text: "Hover or tap a window to preview it in the hub." },
     ),
   sessions: (product) =>
-    screen(
-      `${product.name} · menu bar`,
-      `<div class="stream" data-sessions>${SESSIONS.map(
-        (row, i) => `<button type="button" class="stream-row${i === 0 ? " is-on" : ""}" aria-pressed="${i === 0}" data-session="${esc(row.id)}" data-tone="${esc(row.tone)}">
-          <span class="stream-dot"></span>
-          <img class="provider-icon" src="${esc(row.icon)}" alt="" width="18" height="18">
-          <strong>${esc(row.name)}</strong>
-          <span class="proj">${esc(row.project)}</span>
-          <span class="st">${esc(row.status)}</span>
-        </button>`,
-      ).join("")}</div>`,
-      {
-        text: "Cursor is working on site-redesign. Select a session to explore this demo.",
-        hook: "data-session-log",
-      },
-    ),
+    screen(`${product.name} · keep-on-top window`, renderLimboDemo(), {
+      text: "Answer the waiting card, filter by state, or switch to the one-line strip.",
+      hook: "data-session-log",
+    }),
 };
 
 function featureRow(product, index) {
@@ -244,7 +387,7 @@ function featureRow(product, index) {
       : "";
   return `<article class="feature" id="${slug(product.name)}">
       <div class="feature-copy">
-        <div class="feature-top">${plate(product.logo, product.logoInk)}<span class="project-number">0${index + 1} / OPEN SOURCE</span></div>
+        <div class="feature-top">${plate(product.logo, product.logoInk, product.logoFull)}<span class="project-number">0${index + 1} / OPEN SOURCE</span></div>
         <p class="eyebrow">${esc(product.tag)}</p>
         <h3>${name}</h3>
         <p class="feature-desc">${esc(product.oneLiner)}</p>
