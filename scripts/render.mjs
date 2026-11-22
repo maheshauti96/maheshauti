@@ -106,7 +106,7 @@ const SECTIONS = [
     nav: "Principles",
     tab: null,
     title: "How I work",
-    dek: "The rules I hold myself to on every build, from first sketch to launch.",
+    dek: "Four habits that shape how I architect systems and ship products.",
   },
   {
     id: "track",
@@ -470,15 +470,15 @@ function hero(site, { current, live }) {
       : esc(current.org)
     : "";
   const role = current ? `${esc(current.title)} at ${org}` : esc(site.person.location);
-  const actions = `<a class="btn btn-solid" href="#shipped" data-jump="shipped">Explore my work <span aria-hidden="true">↘</span></a>${x ? btn(x.href, "x", "Let's talk", "btn-ghost") : ""}`;
+  const actions = `<a class="btn btn-solid" href="#shipped" data-jump="shipped">Explore my work <span aria-hidden="true">↘</span></a>${x ? btn(x.href, "x", "Message on X", "btn-ghost") : ""}`;
   const socials = [
     linkedin ? btn(linkedin.href, "linkedin", "LinkedIn", "profile-link") : "",
     github ? btn(github.href, "github", github.label, "profile-link", "GitHub") : "",
   ].join("");
   const receipts = [
-    { n: `${yearsSince(site.roles.at(-1).start)}+`, label: "years building products", to: "track" },
-    { n: String(live.length).padStart(2, "0"), label: "open-source macOS apps", to: "shipped" },
-    { n: String(site.writing.length).padStart(2, "0"), label: "essays on working with AI", to: "writing" },
+    { n: `${yearsSince(site.roles.at(-1).start)}+`, label: "years shipping software", to: "track" },
+    { n: String(live.length).padStart(2, "0"), label: "open-source macOS tools", to: "shipped" },
+    { n: String(site.writing.length).padStart(2, "0"), label: "essays on AI engineering", to: "writing" },
   ]
     .map(
       (r) => `<li><a href="#${r.to}" data-jump="${r.to}">
@@ -517,10 +517,15 @@ function inbound(site) {
     x ? btn(x.href, "x", x.label, "btn-solid") : "",
     linkedin ? btn(linkedin.href, "linkedin", linkedin.label, "btn-ghost") : "",
   ].join("");
+  const copy = site.inbound || {
+    eyebrow: "HAVE SOMETHING IN MIND?",
+    headline: ["Good things start", "with a conversation."],
+    body: `${site.person.who} Tell me what you're working on.`,
+  };
   return `<section class="inbound" id="inbound" data-section tabindex="-1">
-      <p class="eyebrow">HAVE SOMETHING IN MIND?</p>
-      <h2>Good things start<br>with a conversation.</h2>
-      <p>${esc(site.person.who)} Tell me what you're working on.</p>
+      <p class="eyebrow">${esc(copy.eyebrow)}</p>
+      <h2>${copy.headline.map(esc).join("<br>")}</h2>
+      <p>${esc(copy.body)}</p>
       <div class="actions">${actions}</div>
     </section>`;
 }
@@ -532,16 +537,22 @@ function head(site, { title, description, robots, path = "/", type = "profile", 
   const robotsTag = robots
     ? `  <meta name="robots" content="${esc(robots)}">\n`
     : "";
+  const ogSrc = site.ogImage || site.person.photo.src;
+  const ogUrl = `${site.origin}${ogSrc}`;
   const social = description
     ? `  <meta property="og:site_name" content="${esc(site.person.name)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(site.origin + path)}">
-  <meta property="og:image" content="${esc(site.origin)}${esc(site.person.photo.src)}">
+  <meta property="og:image" content="${esc(ogUrl)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(site.person.name)} — ${esc(site.person.who)}">
   <meta property="og:type" content="${esc(type)}">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">\n`
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${esc(ogUrl)}">\n`
     : "";
   const schema = description
     ? `  <script type="application/ld+json">${JSON.stringify(structuredData).replaceAll("<", "\\u003c")}</script>\n`

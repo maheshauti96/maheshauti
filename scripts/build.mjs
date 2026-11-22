@@ -64,6 +64,12 @@ function check(text, path) {
     if (!text.includes("I help founders go from idea to launch.")) {
       failures.push(`${path}: missing offer`);
     }
+    if (!text.includes("/img/og-card.png")) {
+      failures.push(`${path}: missing OG card image`);
+    }
+    if (!text.includes("summary_large_image")) {
+      failures.push(`${path}: missing summary_large_image twitter card`);
+    }
   }
   if (failures.length) {
     throw new Error(failures.join("\n"));
@@ -110,7 +116,7 @@ copyFileSync(join(root, "src/theme.js"), join(docs, "js/theme.js"));
 copyFileSync(join(root, "src/vortex-glass.js"), join(docs, "js/vortex-glass.js"));
 copyFileSync(join(root, "src/vortex-spiral.js"), join(docs, "js/vortex-spiral.js"));
 copyFileSync(join(root, "src/theme.css"), join(docs, "css/site.css"));
-for (const src of [site.person.photo.src, site.person.photo.lightSrc]) {
+for (const src of [site.person.photo.src, site.person.photo.lightSrc, site.ogImage].filter(Boolean)) {
   const relativePath = src.slice(1);
   copyFileSync(join(root, relativePath), join(docs, relativePath));
 }

@@ -2,13 +2,14 @@
 
 export const site = Object.freeze({
   origin: "https://maheshauti.com",
+  ogImage: "/img/og-card.png",
   person: {
     name: "Mahesh Auti",
     who: "I help founders go from idea to launch.",
     headline: ["I help founders go", "from", "idea to launch."],
     eyebrow: "Engineer. Builder. In the details.",
-    how: "Full-stack development, AI agents, and agent orchestration.",
-    intro: "From the first sketch to the systems behind it. I build products people can use, and stay with them through launch.",
+    how: "Full-stack engineering, AI agents, and orchestration systems.",
+    intro: "Leading engineering at Quattr, and partnering with founders on AI architecture, working prototypes, and 0-to-1 launches.",
     location: "India",
     aside: "Open-source macOS tools and agent systems.",
     photo: {
@@ -83,7 +84,7 @@ export const site = Object.freeze({
       code: "04",
       lens: "FINISH",
       title: "Own It Through Launch",
-      body: "I stay on the problem until someone can use it. Sketch to shipped. No throwing the hard parts over a wall.",
+      body: "I stay with a problem until real users can rely on it. Architecture, edge cases, and release—no throwing the hard parts over a wall.",
     },
   ],
   roles: [
@@ -96,7 +97,7 @@ export const site = Object.freeze({
       end: null,
       location: "Remote",
       notes: [
-        "AI search platform covering SEO, AEO, and GEO. I lead the engineering team and still write the systems.",
+        "AI search platform covering SEO, AEO, and GEO. Leading the engineering team while staying hands-on across core AI and product systems.",
       ],
     },
     {
@@ -106,7 +107,9 @@ export const site = Object.freeze({
       start: "2024-04",
       end: "2026-08",
       location: "Remote",
-      notes: [],
+      notes: [
+        "Architected platform workflows, owned end-to-end delivery across core features, and mentored engineers as the product scaled.",
+      ],
     },
     {
       org: "Quattr",
@@ -115,7 +118,9 @@ export const site = Object.freeze({
       start: "2023-03",
       end: "2024-04",
       location: "Remote",
-      notes: [],
+      notes: [
+        "Built core full-stack capabilities across the search intelligence platform from early product growth onward.",
+      ],
     },
     {
       org: "Springworks",
@@ -145,7 +150,9 @@ export const site = Object.freeze({
       start: "2021-04",
       end: "2021-10",
       location: "Pune",
-      notes: [],
+      notes: [
+        "Grew from intern to Senior Software Engineer over 4 years, shipping web platforms and APIs across client products through LTI's acquisition.",
+      ],
     },
     {
       org: "Cuelogic Technologies",
@@ -175,6 +182,11 @@ export const site = Object.freeze({
       notes: [],
     },
   ],
+  inbound: {
+    eyebrow: "BUILDING SOMETHING NEW?",
+    headline: ["Working on an AI product?", "Let's talk."],
+    body: "Send me what you're building, where you're stuck, or what you want to ship next. Always happy to trade notes with founders.",
+  },
   blog: {
     title: "Notes from the work.",
     description: "Thoughts on AI, engineering, and the decisions behind building useful products.",
