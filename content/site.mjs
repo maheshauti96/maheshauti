@@ -13,6 +13,7 @@ export const site = Object.freeze({
       "Leading engineering at Quattr by day—and partnering with founders on AI architecture, tactile prototypes, and 0-to-1 products that hold up under real use.",
     location: "Pune, India · Remote",
     railLocation: "India / Remote",
+    email: "hello@maheshauti.com",
     aside: "Open-source macOS tools & agent systems",
     photo: {
       src: "/img/mahesh-natural.jpg",

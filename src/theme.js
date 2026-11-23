@@ -518,11 +518,35 @@
     sync();
   }
 
+  function bindCopyEmail() {
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-copy-email]");
+      if (!btn) return;
+      const email = btn.dataset.copyEmail;
+      if (!email) return;
+      const done = () => {
+        btn.textContent = "Copied ✓";
+        btn.classList.add("is-copied");
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-copied");
+        }, 1800);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(email).then(done, done);
+      } else {
+        done();
+      }
+    });
+  }
+
   bindTheme();
   bindClock();
   bindSpecular();
   bindNavigation();
   bindReveal();
   bindLimbo();
+  bindCopyEmail();
   applyTheme(getTheme());
 })();

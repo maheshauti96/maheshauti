@@ -8,7 +8,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const docs = join(root, "docs");
 
 const FORBIDDEN = [
-  /mailto:/i,
   /founder of quattr/i,
   /quattr founder/i,
   /i founded quattr/i,
@@ -69,6 +68,9 @@ function check(text, path) {
     }
     if (!text.includes("summary_large_image")) {
       failures.push(`${path}: missing summary_large_image twitter card`);
+    }
+    if (site.person.email && !text.includes(site.person.email)) {
+      failures.push(`${path}: missing contact email`);
     }
   }
   if (failures.length) {
