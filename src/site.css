@@ -103,7 +103,7 @@ html:not(.js) .sun{display:none}
 .intro{display:grid;grid-template-columns:100%;margin:116px 0 120px var(--rail);width:min(662px,46vw)}
 .when{display:flex;gap:7px;align-items:center;font-weight:650;color:var(--rust);font-size:15px;margin-bottom:22px}
 .hero-l,.climb h2{font-weight:690;letter-spacing:-.058em;font-size:clamp(44px,min(5.1vw,8.5vh),76px);line-height:1.035;text-wrap:balance}
-.hero-l em{display:block;font:italic 1.08em/1.11 Georgia,"Times New Roman",serif;color:var(--rust);letter-spacing:-.06em}
+.hero-l em{display:block;font:italic .97em/1.18 Georgia,"Times New Roman",serif;color:var(--rust);letter-spacing:-.06em}
 .hero-p{margin-top:24px;max-width:min(440px,37vw);font-size:clamp(17px,1.38vw,20px);font-weight:470;line-height:1.55;color:#49473f;text-wrap:pretty}
 .hero-p a{font-weight:640;text-decoration-color:#b7684a;text-underline-offset:4px}
 .hero-p a:hover{color:var(--rust)}
@@ -277,10 +277,11 @@ html:not(.js) .job-end,html:not(.js) .job-a,html:not(.js) .job-n,html:not(.js) .
 
 /* ---------- how I work ---------- */
 .s-ho{background:var(--dusk)}
-.s-ho h2{font-size:clamp(26px,2.4vw,34px);line-height:1.2;letter-spacing:-.015em;font-weight:640;font-stretch:100%}
+.factory{margin-bottom:clamp(44px,5vw,80px);padding-bottom:clamp(44px,5vw,80px);border-bottom:1px solid #141a3030}
+.principles{font-size:clamp(26px,2.4vw,34px);line-height:1.2;letter-spacing:-.015em;font-weight:640;font-stretch:100%}
 .qs{display:grid;gap:clamp(40px,4.4vw,68px);margin-top:clamp(32px,3.4vw,52px)}
 .qs li{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px clamp(32px,5vw,80px);align-items:start}
-.qs h3{font-size:clamp(38px,5.1vw,76px);line-height:1;letter-spacing:-.036em;font-weight:780;font-stretch:112%;margin-left:-.03em;text-wrap:balance}
+.qs h4{font-size:clamp(38px,5.1vw,76px);line-height:1;letter-spacing:-.036em;font-weight:780;font-stretch:112%;margin-left:-.03em;text-wrap:balance}
 .qs li>div{display:grid;gap:10px;padding-top:.5em}
 .qs .lead{font-weight:640}
 .qs a{font-weight:620;white-space:nowrap}

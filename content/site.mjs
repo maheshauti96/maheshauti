@@ -42,8 +42,8 @@ export const site = Object.freeze({
   links: { x, linkedin, github },
 
   hero: {
-    line: "I still write code.",
-    summary: 'I work on AI search and build two open-source Mac apps, <a href="#vortexflow">VortexFlow</a> and <a href="#limbo">Limbo</a>.',
+    line: "I build with AI agents.",
+    summary: 'I’m setting up <a href="#how">project factories</a> with seven Orca bots. I also make two open-source Mac apps, <a href="#vortexflow">VortexFlow</a> and <a href="#limbo">Limbo</a>.',
     // The last line of the climb, when he sits down to work.
     village: "These days I work remotely from my village.",
   },
@@ -53,7 +53,7 @@ export const site = Object.freeze({
     lead: "Quattr helps companies get found in search engines (SEO) and cited in the answers AI assistants give (AEO and GEO).",
     body: [
       "I joined in March 2023 and built core parts of the platform as a full stack engineer. As a lead software engineer I architected platform workflows, owned delivery from end to end, and mentored engineers as the product scaled.",
-      "Now I run the team, and I still work on the AI and product systems myself.",
+      "Today I lead the team building Quattr’s AI search systems.",
     ],
     url: "https://www.quattr.com/",
     timeline: "From intern to acting engineering manager",
@@ -335,7 +335,10 @@ static let startAngle: Double = -.pi / 2`,
   ],
 
   how: {
-    heading: "Before I build anything with AI, I ask three questions",
+    heading: "Building project factories with Orca",
+    setup: "I’ve set up seven Orca bots for my engineering team. Each has a specific job and its own automations. My goal is to give our next project a working engineering process from day one.",
+    example: "For example, one bot can investigate a bug, another can write the fix, and a third can review the pull request. The other four cover coordination, security, DevOps, and releases.",
+    principles: "Three questions guide what I automate",
     questions: [
       {
         q: "What should an agent run?",
@@ -358,7 +361,7 @@ static let startAngle: Double = -.pi / 2`,
     ],
     habits: [
       ["I start from the user", "If the click, the wait or the error doesn’t make sense to the person using it, the rest of the stack doesn’t matter."],
-      ["I’m still in the code", "A title doesn’t move me off the keyboard. I lead by writing the system: the agents, the full stack and the critical path that has to hold up."],
+      ["I review what agents build", "When an agent fixes a bug, I want to see the change and a test that fails without it."],
       ["I own it through launch", "I stay with a problem until real users can rely on it. Architecture, edge cases and release: I don’t throw the hard parts over a wall."],
     ],
   },

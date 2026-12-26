@@ -187,7 +187,7 @@ function homeSeats(site) {
     { ...link("#career"), icon: icon("/img/companies/quattr.png", "ic-w"), label: "Career", tint: "#dbe9f3", k: "Since 2017", t: "Career", s: "Quattr and before" },
     { ...link("#vortexflow"), icon: icon("/img/products/vortexflow.png"), label: "VortexFlow", tint: "#d3e6ee", k: "Window switcher", t: "VortexFlow", s: "Try it here" },
     { ...link("#limbo"), icon: icon("/img/products/limbo.svg"), label: "Limbo", tint: "#cfdfec", k: "AI agent sessions", t: "Limbo", s: "Judge four agents" },
-    { ...link("#how"), icon: tile("how", "#23324f"), label: "How I work", tint: "#d8ebea", k: "Three questions", t: "How I work", s: "and three habits" },
+    { ...link("#how"), icon: tile("how", "#23324f"), label: "How I work", tint: "#d8ebea", k: "Project factories", t: "How I work", s: "with Orca bots" },
     { ...link("#post"), icon: tile("x", "#0c0d12"), label: "X post", tint: "#e8edef", k: day(site.post.date), t: "X post", s: `${site.post.views.toLocaleString("en-US")} views` },
     { ...link("#writing"), icon: tile("page", "#1f6d74"), label: "Writing", tint: "#e3efe6", k: "Three essays", t: "Writing", s: "On judging AI" },
     { ...link("#hello"), icon: tile("mail", "#b85f12"), label: "Say hello", tint: "#f9e3c6", k: "Needs you", t: "Say hello", s: "Shall we talk?" },
@@ -399,9 +399,13 @@ export function renderHome(site, dates = {}) {
 
 <section class="s s-ho" id="how" data-sec="how">
   <div class="w">
-    <h2 tabindex="-1">${site.how.heading}</h2>
+    <div class="factory two">
+      <h2 tabindex="-1">${site.how.heading}</h2>
+      <div class="txt"><p class="lead">${site.how.setup}</p><p>${site.how.example}</p></div>
+    </div>
+    <h3 class="principles">${site.how.principles}</h3>
     <ol class="qs">
-      ${site.how.questions.map((x) => `<li><h3>${x.q}</h3><div><p class="lead">${x.a}</p><p>${x.proof} <a href="${x.link[1]}">${x.link[0]}</a></p></div></li>`).join("\n      ")}
+      ${site.how.questions.map((x) => `<li><h4>${x.q}</h4><div><p class="lead">${x.a}</p><p>${x.proof} <a href="${x.link[1]}">${x.link[0]}</a></p></div></li>`).join("\n      ")}
     </ol>
     <div class="hab">
       ${site.how.habits.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join("\n      ")}
