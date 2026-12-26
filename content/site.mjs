@@ -379,17 +379,6 @@ static let startAngle: Double = -.pi / 2`,
     ],
     stats: "110 likes, 75 bookmarks, 16 replies and 4 reposts",
     image: { small: "/img/post/infinitary-1200.jpg", large: "/img/post/infinitary-2048.jpg", width: 2048, height: 1365, alt: "The screen from the post: tasks that need me on the left, tasks being worked on at the right, and a wireframe cube in the middle with agents circling it" },
-    panel: {
-      heading: "The tasks panel I built for Infinitary",
-      body: "Infinitary takes custom panels, so I made this one. Each running task shows its progress, its details and the model doing the work.",
-      image: { src: "/img/post/tasks-panel.jpg", width: 552, height: 1132, alt: "The tasks panel: six sample tasks, each with a ticket number, one line of detail, the model’s icon and a progress bar" },
-      url: `${x}/status/2133998645343355326`,
-    },
-    also: {
-      quote: "You don't need to be smarter than the models anymore.",
-      url: `${x}/status/2133476527794958494`,
-      date: "2026-12-17",
-    },
   },
 
   // Add a published post here. The blog and homepage sort entries by date.

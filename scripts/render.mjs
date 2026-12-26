@@ -420,14 +420,6 @@ export function renderHome(site, dates = {}) {
     </article>
     <a class="tw-i" href="${t.url}"><img src="${t.image.small}" srcset="${t.image.small} 1200w, ${t.image.large} 2048w" sizes="(max-width:980px) 100vw, 56vw" width="${t.image.width}" height="${t.image.height}" loading="lazy" alt="${t.image.alt}"></a>
   </div>
-  <div class="w pa">
-    <img src="${t.panel.image.src}" width="${t.panel.image.width}" height="${t.panel.image.height}" loading="lazy" alt="${t.panel.image.alt}">
-    <div class="pa-t">
-      <h3>${t.panel.heading}</h3>
-      <p>${t.panel.body} <a href="${t.panel.url}">See the panel on X</a></p>
-      <p>On ${time(t.also.date)} I opened <a href="${t.also.url}">another post</a> with “${esc(t.also.quote)}”</p>
-    </div>
-  </div>
 </section>
 
 <section class="s s-wr" id="writing" data-sec="writing">

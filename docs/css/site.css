@@ -298,11 +298,6 @@ html:not(.js) .job-end,html:not(.js) .job-a,html:not(.js) .job-n,html:not(.js) .
 .tw-s{font-size:16.5px;color:#c3cfea}
 .tw-i{display:block;align-self:center;margin-right:calc(var(--pad)*-1)}
 .tw-i img{width:100%;height:auto;border-radius:20px 0 0 20px;background:#1c2a52;box-shadow:0 30px 80px -10px rgba(2,6,24,.8)}
-.pa{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px clamp(36px,6vw,96px);align-items:center;margin-top:clamp(56px,6vw,96px)}
-.pa img{width:100%;height:auto;border-radius:18px}
-.pa-t{display:grid;gap:16px;max-width:60ch}
-.pa-t h3{font-size:clamp(26px,2.5vw,36px);letter-spacing:-.02em}
-.pa-t a{font-weight:620}
 
 /* ---------- writing ---------- */
 .s-wr{background:var(--haze)}
@@ -463,7 +458,6 @@ figcaption{margin-top:12px;font-size:16px;color:var(--ink2)}
   .wn{--k:.62}.wn.front{--k:.92}
   .dk-s{--s:.84}
   .wn-plan{--l:-4%;--t:9%}.wn-notes{--l:32%;--t:8%}.wn-slack{--l:56%;--t:15%}.wn-code{--l:-6%;--t:58%}.wn-trains{--l:38%;--t:70%}.wn-figma{--l:57%;--t:50%}.wn-term{--l:2%;--t:80%}.wn-music{--l:62%;--t:84%}
-  .pa{grid-template-columns:minmax(0,1fr)}.pa img{max-width:260px;justify-self:center;order:1}
   .card{padding:24px 20px}
   .ft{padding-bottom:124px}
   .cs-t{padding-top:64px}
