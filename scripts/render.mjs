@@ -162,7 +162,6 @@ function person(site) {
     image: [`${site.origin}/img/mahesh-1x1.jpg`, `${site.origin}/img/mahesh-4x3.jpg`, `${site.origin}/img/mahesh-16x9.jpg`],
     jobTitle: p.title,
     worksFor: { "@type": "Organization", name: "Quattr", url: "https://www.quattr.com/" },
-    homeLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" } },
     email: p.email,
     knowsAbout: p.knowsAbout,
     sameAs: [site.links.linkedin, site.links.github, site.links.x],
@@ -230,7 +229,7 @@ const WINDOWS = {
   code: `<pre>static let seatsPerTurn = <b>8</b>\nstatic let wedgeGap: <i>Double</i> = <b>0.05</b>\n\n<em>// Straight up is the one place\n// you can find without looking.</em></pre>`,
   notes: `<p class="wn-h">Packing list</p><ul><li>Charger</li><li>Rain jacket</li><li>The good headphones</li></ul>`,
   slack: `<p><b>Asha</b> Can we try the darker blue?</p><p><b>Dev</b> It’s on staging now.</p><p><b>Asha</b> That’s the one.</p>`,
-  trains: `<p class="wn-h">Pune to Mumbai</p><table><tr><td>07:15</td><td>10:25</td></tr><tr><td>08:50</td><td>12:05</td></tr><tr><td>17:55</td><td>21:05</td></tr></table>`,
+  trains: `<p class="wn-h">Train times</p><table><tr><td>07:15</td><td>10:25</td></tr><tr><td>08:50</td><td>12:05</td></tr><tr><td>17:55</td><td>21:05</td></tr></table>`,
   figma: `<svg viewBox="0 0 200 96" aria-hidden="true"><rect x="10" y="8" width="44" height="80" rx="7" fill="#fff"/><rect x="78" y="8" width="44" height="80" rx="7" fill="#fff"/><rect x="146" y="8" width="44" height="80" rx="7" fill="#fff"/><circle cx="32" cy="36" r="11" fill="#efb06f"/><rect x="18" y="62" width="28" height="6" rx="3" fill="#2f7391"/><rect x="86" y="18" width="28" height="30" rx="4" fill="#a5cbd3"/><rect x="86" y="56" width="28" height="5" rx="2.500" fill="#c4ccd8"/><rect x="86" y="66" width="18" height="5" rx="2.500" fill="#c4ccd8"/><path d="M158 46l7 8 14-17" fill="none" stroke="#2fb457" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="154" y="66" width="28" height="6" rx="3" fill="#2f7391"/><path d="M56 48h18M124 48h18" stroke="#7f6bd6" stroke-width="2"/></svg>`,
   term: `<pre>$ swift build\n[41/41] Linking VortexFlow\n<b>Build complete!</b>\n$ <u> </u></pre>`,
   music: `<div class="wn-m"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="6" fill="#7a566e"/><circle cx="30" cy="33" r="11" fill="#ffc46b"/><path fill="#2c345a" d="M0 36h60v18a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"/><path d="M20 42h20M24 47h12M27 52h6" stroke="#ffb866" stroke-width="2" stroke-linecap="round"/></svg><div><p class="wn-h">Low Tide</p><p>2:14</p></div></div>`,
@@ -335,7 +334,6 @@ export function renderHome(site, dates = {}) {
   </header>
   <div class="intro">
     <div class="hero-c">
-      <p class="location">${glyph('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>')}${p.location}</p>
       <p class="hero-l">${p.statement} <em>${site.hero.line}</em></p>
       <p class="hero-p">${site.hero.summary}</p>
     </div>

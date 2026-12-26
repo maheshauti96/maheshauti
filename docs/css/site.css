@@ -101,8 +101,7 @@ h1{font-size:clamp(72px,min(10.4vw,17.4vh),164px);line-height:.86;letter-spacing
 .sun:hover{background:white}
 html:not(.js) .sun{display:none}
 .intro{display:grid;grid-template-columns:100%;margin:116px 0 120px var(--rail);width:min(662px,46vw)}
-.location,.when{display:flex;gap:7px;align-items:center;font-weight:650;color:var(--rust);font-size:15px;margin-bottom:22px}
-.location svg{width:18px}
+.when{display:flex;gap:7px;align-items:center;font-weight:650;color:var(--rust);font-size:15px;margin-bottom:22px}
 .hero-l,.climb h2{font-weight:690;letter-spacing:-.058em;font-size:clamp(44px,min(5.1vw,8.5vh),76px);line-height:1.035;text-wrap:balance}
 .hero-l em{display:block;font:italic 1.08em/1.11 Georgia,"Times New Roman",serif;color:var(--rust);letter-spacing:-.06em}
 .hero-p{margin-top:24px;max-width:min(440px,37vw);font-size:clamp(17px,1.38vw,20px);font-weight:470;line-height:1.55;color:#49473f;text-wrap:pretty}
@@ -501,11 +500,10 @@ figcaption{margin-top:12px;font-size:16px;color:var(--ink2)}
   .stage{background-image:url(/img/village-phone.jpg);background-size:auto 100%;background-position:50% 69%;align-items:start;min-height:max(100svh,665px)}
   .stage::before{background:linear-gradient(var(--paper) 12%,rgba(255,248,233,.98) 32%,rgba(255,248,233,.83) 42%,rgba(255,248,233,0) 59%)}
   .intro{width:auto;margin:clamp(92px,11svh,136px) var(--rail) max(313px,45svh)}
-  .location,.when{margin-bottom:12px;font-size:14px}
   .hero-l{font-size:clamp(34px,min(10vw,5.5svh),60px);line-height:1.02}
   .climb h2{font-size:clamp(29px,8vw,46px)}
   .track{margin-top:6px}
-  .when{font-size:13px}
+  .when{margin-bottom:12px;font-size:13px}
   .climb .hero-p{margin-top:9px}
   .hero-p{font-size:clamp(15px,3.97vw,19px);line-height:1.45;margin-top:14px;max-width:460px}
   .hero-a{margin-top:19px}
@@ -525,7 +523,6 @@ figcaption{margin-top:12px;font-size:16px;color:var(--ink2)}
   .home .sun{top:10px}
   .hero-a{margin-top:15px}
   .hero-p{margin-top:10px}
-  .location{margin-bottom:7px}
   .hero-foot{bottom:max(12px,env(safe-area-inset-bottom))}
   .climb h2{font-size:28px}
 }
@@ -535,7 +532,7 @@ figcaption{margin-top:12px;font-size:16px;color:var(--ink2)}
   .intro{margin-block:68px 88px}
   .hero-l,.climb h2{font-size:clamp(30px,7.6svh,40px)}
   .hero-p,.hero-a{font-size:15px;margin-top:10px}
-  .location,.when{margin-bottom:6px;font-size:14px}
+  .when{margin-bottom:6px;font-size:14px}
   .hero-foot{bottom:max(12px,env(safe-area-inset-bottom))}
 }
 
@@ -551,7 +548,6 @@ figcaption{margin-top:12px;font-size:16px;color:var(--ink2)}
   .stage{min-height:max(568px,100svh)}
   .intro{margin-top:66px;margin-bottom:265px}
   .hero-l{font-size:30px}
-  .location{display:none}
   .hero-p{font-size:14px;line-height:1.36;margin-top:8px}
   .hero-a{margin-top:11px}
   .climb h2{font-size:24px}

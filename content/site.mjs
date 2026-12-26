@@ -13,11 +13,10 @@ export const site = Object.freeze({
     name: "Mahesh Auti",
     title: "Acting Engineering Manager",
     email: "hello@maheshauti.com",
-    location: "Pune, India",
     photo: { src: "/img/mahesh-natural.jpg", alt: "Mahesh Auti", width: 640, height: 640 },
     statement: "I lead engineering at Quattr.",
     // Third person on purpose: this is the paragraph search and AI engines quote.
-    bio: "Mahesh Auti is the Acting Engineering Manager at Quattr, an AI search platform covering SEO, AEO and GEO. Mahesh leads the engineering team and stays hands-on across its core AI and product systems. Mahesh also makes two free, open-source Mac apps: VortexFlow, a window switcher, and Limbo, which puts AI agent sessions from five apps in one list. Mahesh is based in Pune, India, works remotely, and has worked in software since December 2017.",
+    bio: "Mahesh Auti is the Acting Engineering Manager at Quattr, an AI search platform covering SEO, AEO and GEO. Mahesh leads the engineering team and stays hands-on across its core AI and product systems. Mahesh also makes two free, open-source Mac apps: VortexFlow, a window switcher, and Limbo, which puts AI agent sessions from five apps in one list. Mahesh works remotely and has worked in software since December 2017.",
     knowsAbout: [
       "AI agents",
       "Evaluating AI output",
@@ -36,7 +35,7 @@ export const site = Object.freeze({
     home: {
       title: "Mahesh Auti, Acting Engineering Manager at Quattr",
       description:
-        "Mahesh Auti leads engineering at Quattr, an AI search platform, and makes the Mac apps VortexFlow and Limbo. Pune, India, remote.",
+        "Mahesh Auti leads engineering at Quattr, an AI search platform, and makes the Mac apps VortexFlow and Limbo.",
     },
   },
 
@@ -92,7 +91,7 @@ export const site = Object.freeze({
       { id: "code", app: "Cursor", icon: "/img/logos/cursor.png", seat: "Layout", title: "RadialLayout.swift", tint: "#dcdff0" },
       { id: "notes", app: "Notes", icon: "/img/logos/notes.png", seat: "Packing", title: "Packing list", tint: "#fbeecb" },
       { id: "slack", app: "Slack", icon: "/img/logos/slack.svg", seat: "#design", title: "#design-review", tint: "#ecdcf0" },
-      { id: "trains", app: "Chrome", icon: "/img/logos/chrome.png", seat: "Trains", title: "Pune to Mumbai", tint: "#d9e6fb" },
+      { id: "trains", app: "Chrome", icon: "/img/logos/chrome.png", seat: "Trains", title: "Train times", tint: "#d9e6fb" },
       { id: "figma", app: "Figma", icon: "/img/logos/figma.png", seat: "Screens", title: "Onboarding screens", tint: "#f8ded3" },
       { id: "term", app: "Terminal", icon: "/img/logos/terminal.png", seat: "Build", title: "swift build", tint: "#d6e4e2" },
       { id: "music", app: "Music", icon: "/img/logos/music.png", seat: "Music", title: "Low Tide", tint: "#f8d9de" },
