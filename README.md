@@ -8,6 +8,40 @@ Personal site. Facts live in `content/site.mjs`. `npm run build` writes `docs/` 
 npm run build
 ```
 
+Nothing to install. The build checks its own output: wording that must never
+appear, facts that must, broken local links and images, repeated ids and JSON-LD
+that doesn't parse. If a check fails, `docs/` stays as it was.
+
+`content/lastmod.json` keeps the date each page last changed, for the sitemap.
+Build and commit on the day you publish, so the dates are right.
+
+- `content/site.mjs`: every fact and sentence, including the four jobs in the
+  Limbo section and what you answer to each.
+- `scripts/render.mjs`: the pages. `scripts/spiral.mjs`: the spiral's arithmetic.
+- `src/site.css`, `src/site.js`: one stylesheet and one script for all pages.
+- `src/scene.js`: the first screen, where a cartoon you climbs your career by
+  himself, once, with a button to skip or replay. `INTRO` and `READ` set the pauses. The
+  steps come from the career list on the page, so a new job there adds a step.
+  The build joins it with these three:
+  - `src/mahesh.js`: his bones, and the `KIT` list of what he wears and carries at
+    each job. Add a line there when you add a job.
+  - `src/places.js`: the city that turns into a village behind him.
+  - `src/body.js`: his shape. `npm run avatar` sculpts it from the formulas in
+    `scripts/avatar.mjs`, so don't edit it by hand.
+- `src/sound.js`: the sound, made in the browser with no recordings. It loads only
+  when a visitor turns the sound on.
+- `src/three.js`: the parts of Three.js 0.188 that `scene.js` uses, bundled once
+  with esbuild (MIT). To use another part, add it to the export list and bundle
+  again. Only the home page loads it.
+- `npm run images`: redraws the share cards, the icons and the smaller portraits
+  with headless Chrome. Run it after changing your title or photo, then run
+  `npm run build` to copy the new images into `docs/`. Use a square
+  photo, 640 by 640, with your face near the middle.
+- `img/limbo/`: drawn by Limbo from its own sample sessions. The commands are in
+  `content/site.mjs`.
+
+When you update the X post, change the counts and the `counted` date together.
+
 ## Add a blog post
 
 Add an entry to `writing` in `content/site.mjs`:
@@ -21,9 +55,8 @@ Add an entry to `writing` in `content/site.mjs`:
 },
 ```
 
-Run `npm run build`. The `/blog/` page lists every entry, newest first, and
-highlights the latest post. The homepage shows the three newest posts. Both
-update from this one list; no template changes are needed for the next post.
+Run `npm run build`. The `/blog/` page lists every entry, newest first, and the
+homepage shows the three newest. Both update from this one list.
 Article links open the original publication. Commit the generated `docs/`
 changes when publishing through GitHub Pages.
 

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://maheshauti.com/</loc></url>
-  <url><loc>https://maheshauti.com/blog/</loc></url>
+  <url><loc>https://maheshauti.com/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://maheshauti.com/vortexflow/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://maheshauti.com/limbo/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://maheshauti.com/blog/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>

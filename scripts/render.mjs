@@ -1,823 +1,541 @@
-import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spiral } from "./spiral.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const css = readFileSync(join(root, "src/theme.css"), "utf8");
-const assets = Object.fromEntries(
-  [
-    ["/css/site.css", "src/theme.css"],
-    ["/js/theme.js", "src/theme.js"],
-    ["/js/vortex-glass.js", "src/vortex-glass.js"],
-    ["/js/vortex-spiral.js", "src/vortex-spiral.js"],
-  ].map(([url, source]) => [
-    url,
-    `${url}?v=${createHash("sha256").update(readFileSync(join(root, source))).digest("hex").slice(0, 10)}`,
-  ]),
-);
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+export const esc = (s) =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function esc(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
+const version = (...files) => createHash("sha256").update(files.map((f) => readFileSync(join(root, f), "utf8")).join("")).digest("hex").slice(0, 10);
+const css = () => `/css/site.css?v=${version("src/site.css")}`;
+const scene = () => `/js/scene.js?v=${version("src/scene.js", "src/body.js", "src/mahesh.js", "src/places.js")}`;
+const js = () => `/js/site.js?v=${version("src/site.js")}`;
 
-function formatMonth(iso) {
-  const [year, month] = iso.split("-").map(Number);
-  return `${MONTHS[month - 1]} ${year}`;
-}
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const month = (v) => { const [y, m] = v.split("-"); return `${MONTHS[m - 1]} ${y}`; };
+const day = (v) => { const [y, m, d] = v.split("-"); return `${+d} ${LONG[m - 1]} ${y}`; };
+const time = (v) => `<time datetime="${v}">${day(v)}</time>`;
+const byDate = (posts) => [...posts].sort((a, b) => b.date.localeCompare(a.date));
 
-function formatDate(iso) {
-  const [year, month, day] = iso.split("-").map(Number);
-  return `${day} ${MONTHS[month - 1]} ${year}`;
-}
+/* ---------- icons ---------- */
 
-function postsByDate(site) {
-  return [...site.writing].sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function span(start, end) {
-  const from = formatMonth(start);
-  if (!end) return `${from} — Present`;
-  return `${from} — ${formatMonth(end)}`;
-}
-
-function slug(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-}
-
-function groupRoles(roles) {
-  const groups = [];
-  for (const role of roles) {
-    const last = groups.at(-1);
-    if (last && last.org === role.org) last.titles.push(role);
-    else {
-      groups.push({
-        org: role.org,
-        orgUrl: role.orgUrl,
-        logo: role.logo,
-        location: role.location,
-        titles: [role],
-      });
-    }
-  }
-  return groups;
-}
-
-function yearRange(group) {
-  const start = group.titles.at(-1).start.slice(0, 4);
-  const latest = group.titles[0];
-  const end = latest.end ? latest.end.slice(0, 4) : "Present";
-  return start === end ? start : `${start} to ${end}`;
-}
-
-function yearsSince(iso, date = new Date()) {
-  const [year, month] = iso.split("-").map(Number);
-  const months = (date.getFullYear() - year) * 12 + date.getMonth() + 1 - month;
-  return Math.floor(months / 12);
-}
-
-const THEME_BOOT = `(function(){var t="dark";try{var s=localStorage.getItem("ma-theme");if(s==="light"||s==="dark")t=s}catch(e){}document.documentElement.setAttribute("data-theme",t)})();`;
-
-const SUN = `<svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2l1.4 1.4M16.4 16.4l1.4 1.4M6.2 17.8l1.4-1.4M16.4 7.6l1.4-1.4"/></svg>`;
-const MOON = `<svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 14.3A8.4 8.4 0 1 1 9.7 3 7 7 0 0 0 21 14.3z"/></svg>`;
-
-const SOCIAL_ICONS = {
-  x: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>`,
-  linkedin: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
-  github: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`,
-  mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>`,
+const G = {
+  x: '<path fill="currentColor" stroke="none" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>',
+  how: '<path d="M4 6l5 5-5 5M12 18h8"/>',
+  page: '<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 13h6M9 17h4"/>',
+  mail: '<rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M3.5 7.5L12 14l8.500-6.5"/>',
+  stack: '<path d="M4 7h16M4 12h16M4 17h10"/>',
 };
+const tile = (glyph, bg) =>
+  `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="${bg}"/><g transform="translate(12 12)" fill="none" stroke="#fff" color="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G[glyph]}</g></svg>`;
+const icon = (src, cls = "") => `<img class="ic ${cls}" src="${src}" alt="" width="48" height="48" draggable="false">`;
+const mark = (state) => `<i class="mk mk-${state}" aria-hidden="true"></i>`;
 
-const PRINCIPLE_GLYPHS = {
-  loop: `<svg class="p-glyph" viewBox="0 0 58 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="14" cy="18" r="7"/><circle cx="44" cy="18" r="7"/><path d="M21 15c6-5 10-5 16 0" stroke-linecap="round"/><path d="M37 21c-6 5-10 5-16 0" stroke-linecap="round"/><circle cx="14" cy="18" r="2" fill="currentColor" stroke="none"/></svg>`,
-  ripple: `<svg class="p-glyph" viewBox="0 0 58 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="29" cy="18" r="4" fill="currentColor" stroke="none"/><circle cx="29" cy="18" r="10" stroke-opacity="0.7"/><circle cx="29" cy="18" r="16" stroke-dasharray="3 3" stroke-opacity="0.45"/></svg>`,
-  terminal: `<svg class="p-glyph" viewBox="0 0 58 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="8" y="6" width="42" height="24" rx="5"/><path d="M16 15l5 4-5 4M25 23h10" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  arc: `<svg class="p-glyph" viewBox="0 0 58 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 28C22 28 24 9 49 9" stroke-linecap="round"/><circle cx="8" cy="28" r="2.5" fill="currentColor" stroke="none"/><circle cx="49" cy="9" r="3" fill="currentColor" stroke="none"/></svg>`,
-};
+/* ---------- shell ---------- */
 
-const LIMBO_SESSIONS = [
-  {
-    id: "claude-checkout",
-    app: "Claude",
-    icon: "/img/logos/claude.png",
-    title: "Fix the flaky checkout test",
-    shortTitle: "Fix the flaky…",
-    question: "Commit and push this change?",
-    actions: ["Commit and push", "Not yet"],
-    state: "waiting",
-    time: "now",
-  },
-  {
-    id: "cursor-scripts",
-    app: "Cursor",
-    icon: "/img/logos/cursor.png",
-    title: "Tidy the build scripts",
-    shortTitle: "Tidy the build…",
-    detail: "Read Makefile, build.sh",
-    state: "running",
-    time: "5m",
-  },
-  {
-    id: "chatgpt-payments",
-    app: "ChatGPT",
-    icon: "/img/logos/codex.svg",
-    title: "Refactor the payments client",
-    shortTitle: "Refactor the…",
-    detail: "Running a command",
-    state: "running",
-    time: "3m",
-  },
-  {
-    id: "antigravity-pipeline",
-    app: "Antigravity",
-    icon: "/img/logos/antigravity.png",
-    title: "Profile the image pipeline",
-    shortTitle: "Profile the…",
-    detail: "Running",
-    state: "running",
-    time: "1m 30s",
-  },
-  {
-    id: "orca-release",
-    app: "Orca",
-    icon: "/img/logos/orca.png",
-    title: "Ship release notes",
-    shortTitle: "Ship release…",
-    detail: "Worktree · Orca",
-    state: "finished",
-    time: "18m",
-  },
-];
+function head(site, { path, title, description, image, imageAlt, graph, preload = "", index = true }) {
+  const url = site.origin + path;
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+${index ? `<link rel="canonical" href="${url}">
+<meta name="robots" content="max-image-preview:large">` : '<meta name="robots" content="noindex">'}
+<meta name="author" content="${esc(site.person.name)}">
+<meta property="og:site_name" content="${esc(site.person.name)}">
+<meta property="og:type" content="${path === "/" ? "profile" : "website"}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${site.origin}${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(imageAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@MaheshBauti">
+<meta name="twitter:creator" content="@MaheshBauti">
+<meta name="theme-color" content="#4e86b8">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${preload}<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=swap">
+<link rel="stylesheet" href="${css()}">
+<script>document.documentElement.classList.add("js")</script>
+${graph ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>` : ""}`;
+}
 
-function jsonLd(site) {
-  const current = site.roles.find((role) => role.end === null);
+const shell = (top, body, cls = "") => `<!doctype html>
+<html lang="en">
+<head>
+${top}
+</head>
+<body${cls ? ` class="${cls}"` : ""}>
+<a class="skip" href="#main">Skip to the content</a>
+${body}
+<script src="${js()}" defer></script>${body.includes("data-scene") ? `\n<script src="/js/three.js?v=${version("src/three.js")}" defer></script>\n<script src="${scene()}" defer onerror="document.documentElement.classList.add('noscene')"></script>` : ""}
+</body>
+</html>
+`;
+
+/** The only fixed thing on any page: a small sun. It opens the menu, which is VortexFlow's spiral. */
+const sunButton = `<button class="sun" type="button" data-open data-sun aria-haspopup="dialog"><span>Menu</span></button>`;
+
+/** The menu itself, kept out of sight until it is opened, and the layer it opens in. */
+function menu(site, here = "/") {
+  const seats = homeSeats(site).map((s) => ({ ...s, attrs: here === "/" ? s.attrs : s.attrs.replace('href="#', 'href="/#') }));
+  // on another page, the seat for the page you are on takes you home instead
+  const own = seats.findIndex((s) => here !== "/" && s.attrs === `href="${here}"`);
+  if (own >= 0) seats[own] = { ...seats[own], attrs: 'href="/"', icon: icon("/favicon.svg"), label: "Home", k: "First page", t: "Home", s: site.person.name };
+  return `<nav hidden data-home aria-label="Menu">
+    ${spiral({ id: "d", cls: "sp-d", geo: { n: 10, hub: 96, gap: 8, thick: 120, step: 17 }, items: seats, hub: "" })}
+    ${spiral({ id: "m", cls: "sp-m", geo: { n: 8, hub: 48, gap: 6, thick: 78, step: 5, pop: 6, corner: 10 }, items: own > 7 ? [seats[own], ...seats.slice(1)] : seats, hub: "" })}
+</nav>
+<div class="ov" data-ov role="dialog" aria-modal="true" aria-label="Go to a section" aria-describedby="ov-h" hidden><div class="ov-s" data-ovs></div><div class="ov-h"><span id="ov-h" data-ovh></span><button type="button" data-ovx>Close</button></div></div>
+<div class="ring" data-ring aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" pathLength="1"/></svg></div>`;
+}
+
+const byline = (site) => `<p class="by"><a href="/">${site.person.name}</a></p>`;
+
+function footer(site, home) {
+  const l = site.links;
+  return `<footer class="ft">
+  <div class="w ft-g">
+    <section aria-labelledby="about-h">
+      <h2 id="about-h">About Mahesh Auti</h2>
+      <p>${esc(site.person.bio)}</p>
+    </section>
+    <div class="ft-b">
+      <ul>
+        <li><a href="mailto:${site.person.email}">${site.person.email}</a></li>
+        <li><a rel="me noopener" href="${l.linkedin}">LinkedIn</a></li>
+        <li><a rel="me noopener" href="${l.github}" aria-label="GitHub">GitHub</a></li>
+        <li><a rel="me noopener" href="${l.x}">X</a></li>
+      </ul>
+      <ul>
+        <li><a href="/vortexflow/">VortexFlow</a></li>
+        <li><a href="/limbo/">Limbo</a></li>
+        <li><a href="/blog/">Writing</a></li>
+      </ul>
+      ${`${home ? "<p>There are no image files behind the seas. Your browser paints them, and draws the climb at the top with Three.js.</p>" : ""}
+      <p><button type="button" class="tog" data-toggle aria-pressed="true">Turn off press-and-hold and the V key</button></p>`}
+    </div>
+  </div>
+</footer>`;
+}
+
+/* ---------- structured data ---------- */
+
+function person(site) {
+  const p = site.person;
   return {
-    "@context": "https://schema.org",
     "@type": "Person",
-    name: site.person.name,
-    url: site.origin,
-    email: site.person.email ? `mailto:${site.person.email}` : undefined,
-    image: `${site.origin}${site.person.photo.src}`,
-    jobTitle: current ? current.title : undefined,
-    worksFor: current
-      ? {
-          "@type": "Organization",
-          name: current.org,
-          url: current.orgUrl || undefined,
-        }
-      : undefined,
-    sameAs: site.reach.map((item) => item.href),
-    knowsAbout: [
-      "full-stack development",
-      "AI agents",
-      "agent orchestration",
-    ],
+    "@id": `${site.origin}/#person`,
+    name: p.name,
+    alternateName: "MaheshBauti",
+    url: `${site.origin}/`,
+    description: p.bio,
+    image: [`${site.origin}/img/mahesh-1x1.jpg`, `${site.origin}/img/mahesh-4x3.jpg`, `${site.origin}/img/mahesh-16x9.jpg`],
+    jobTitle: p.title,
+    worksFor: { "@type": "Organization", name: "Quattr", url: "https://www.quattr.com/" },
+    homeLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" } },
+    email: p.email,
+    knowsAbout: p.knowsAbout,
+    sameAs: [site.links.linkedin, site.links.github, site.links.x],
   };
 }
 
-function btn(href, kind, label, style) {
-  return `<a class="btn ${style}" href="${esc(href)}" rel="noopener">${SOCIAL_ICONS[kind] || ""}<span>${esc(label)}</span></a>`;
+function website(site) {
+  return { "@type": "WebSite", "@id": `${site.origin}/#website`, url: `${site.origin}/`, name: site.person.name, inLanguage: "en", publisher: { "@id": `${site.origin}/#person` } };
 }
 
-function head(site, { title, description, robots, path = "/", type = "profile", structuredData = jsonLd(site), demos = false }) {
-  const desc = description
-    ? `  <meta name="description" content="${esc(description)}">\n`
-    : "";
-  const robotsTag = robots
-    ? `  <meta name="robots" content="${esc(robots)}">\n`
-    : "";
-  const ogSrc = site.ogImage || site.person.photo.src;
-  const ogUrl = `${site.origin}${ogSrc}`;
-  const social = description
-    ? `  <meta property="og:site_name" content="${esc(site.person.name)}">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${esc(site.origin + path)}">
-  <meta property="og:image" content="${esc(ogUrl)}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${esc(site.person.name)} — ${esc(site.person.who)}">
-  <meta property="og:type" content="${esc(type)}">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">
-  <meta name="twitter:image" content="${esc(ogUrl)}">\n`
-    : "";
-  const schema = description
-    ? `  <script type="application/ld+json">${JSON.stringify(structuredData).replaceAll("<", "\\u003c")}</script>\n`
-    : "";
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>${esc(title)}</title>
-${desc}${robotsTag}  <link rel="canonical" href="${esc(site.origin + path)}">
-${social}  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#0b0e0d">
-  <meta name="color-scheme" content="dark light">
-  <script>${THEME_BOOT}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${assets["/css/site.css"]}">
-  ${demos ? `<script src="${assets["/js/vortex-glass.js"]}" defer></script>
-  <script src="${assets["/js/vortex-spiral.js"]}" defer></script>` : ""}
-${schema}</head>`;
+function software(site, app) {
+  const base = { "@type": "SoftwareApplication", "@id": `${site.origin}/${app.name.toLowerCase()}/#app`, name: app.name, author: { "@id": `${site.origin}/#person` }, image: site.origin + (app.mark ?? app.logo), description: app.lead, mainEntityOfPage: `${site.origin}/${app.name.toLowerCase()}/`, license: "https://opensource.org/license/mit", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
+  return app.name === "VortexFlow"
+    ? { ...base, url: app.url, downloadUrl: app.download, applicationCategory: "UtilitiesApplication", operatingSystem: "macOS 15 or later", sameAs: [app.repo] }
+    : { ...base, url: app.repo, applicationCategory: "DeveloperApplication", operatingSystem: "macOS 15 or later" };
 }
 
-function dock(site, { nav = true, page = "home" }) {
-  const brandHref = page === "home" ? "#overview" : "/";
-  const prefix = page === "home" ? "" : "/";
-  const navHtml = nav
-    ? `<span class="dock-sep" aria-hidden="true"></span>
-      <nav class="dock-nav" aria-label="Main navigation">
-        <span class="dock-slider" aria-hidden="true"></span>
-        <a href="${prefix}#shipped" data-spy="shipped">Work</a>
-        <a href="${prefix}#foundations" data-spy="foundations">Principles</a>
-        <a href="${prefix}#track" data-spy="track">Experience</a>
-        <a href="/blog/" data-spy="writing"${page === "blog" ? ' class="is-on" aria-current="page"' : ""}>Blog</a>
-        <a href="${prefix}#inbound" data-spy="inbound" class="is-talk">Talk</a>
-      </nav>`
-    : "";
-  return `<div class="nav-wrap">
-    <header class="dock">
-      <a class="dock-brand" href="${brandHref}"><span class="dock-mark" aria-hidden="true">ma.</span><span>${esc(site.person.name)}</span></a>
-      ${navHtml}
-      <div class="dock-end">
-        <button class="theme-btn" type="button" data-theme-toggle aria-label="Toggle color theme">${MOON}${SUN}</button>
-      </div>
-      ${page === "home" ? '<span class="dock-progress" aria-hidden="true"><i></i></span>' : ""}
-    </header>
+/* ---------- home: pieces ---------- */
+
+function homeSeats(site) {
+  const link = (href) => ({ tag: "a", attrs: `href="${href}"` });
+  return [
+    { ...link("#career"), icon: icon("/img/companies/quattr.png", "ic-w"), label: "Career", tint: "#dbe9f3", k: "Since 2017", t: "Career", s: "Quattr and before" },
+    { ...link("#vortexflow"), icon: icon("/img/products/vortexflow.png"), label: "VortexFlow", tint: "#d3e6ee", k: "Window switcher", t: "VortexFlow", s: "Try it here" },
+    { ...link("#limbo"), icon: icon("/img/products/limbo.svg"), label: "Limbo", tint: "#cfdfec", k: "AI agent sessions", t: "Limbo", s: "Judge four agents" },
+    { ...link("#how"), icon: tile("how", "#23324f"), label: "How I work", tint: "#d8ebea", k: "Three questions", t: "How I work", s: "and three habits" },
+    { ...link("#post"), icon: tile("x", "#0c0d12"), label: "X post", tint: "#e8edef", k: day(site.post.date), t: "X post", s: `${site.post.views.toLocaleString("en-US")} views` },
+    { ...link("#writing"), icon: tile("page", "#1f6d74"), label: "Writing", tint: "#e3efe6", k: "Three essays", t: "Writing", s: "On judging AI" },
+    { ...link("#hello"), icon: tile("mail", "#b85f12"), label: "Say hello", tint: "#f9e3c6", k: "Needs you", t: "Say hello", s: "Shall we talk?" },
+    { ...link("/blog/"), icon: tile("stack", "#3f6159"), label: "All essays", tint: "#e6eeea", k: "Another page", t: "All essays", s: "By date" },
+    { ...link("/vortexflow/"), icon: icon("/img/products/vortexflow.png"), label: "How I built VortexFlow", tint: "#dbe9f3", k: "Another page", t: "How I built VortexFlow", s: "Four hard problems" },
+    { ...link("/limbo/"), icon: icon("/img/products/limbo.svg"), label: "How I built Limbo", tint: "#d3e3ee", k: "Another page", t: "How I built Limbo", s: "Four decisions" },
+  ];
+}
+
+const monthsFrom = (v, base) => {
+  const [y, m] = v.split("-").map(Number);
+  const [by, bm] = base.split("-").map(Number);
+  return (y - by) * 12 + (m - bm);
+};
+
+function timeline(site) {
+  const base = site.roles.at(-1).start;
+  const total = monthsFrom(site.asOf, base) + 1;
+  const slug = { Quattr: "q", Springworks: "s", LTI: "l", "Cuelogic Technologies": "c" };
+  const rows = site.roles.map((r) => {
+    const a = monthsFrom(r.start, base);
+    const b = r.end ? monthsFrom(r.end, base) : total;
+    // words go on whichever side of the block has more room
+    const side = a / total > 0.5 && a > total - b ? "l" : "r";
+    const org = r.orgUrl ? `<a href="${r.orgUrl}">${r.org}</a>` : r.org;
+    return `<li class="ro ro-${side} c-${slug[r.org]}" style="--a:${a};--b:${b}"><span class="rb"><img src="${r.logo}" alt="" width="34" height="34" loading="lazy"></span><div class="rt"><h4>${r.title}</h4><p class="rd">${org}, <time datetime="${r.start}">${month(r.start)}</time> to ${r.end ? `<time datetime="${r.end}">${month(r.end)}</time>` : "now"}</p>${r.note ? `<p>${esc(r.note)}</p>` : ""}</div></li>`;
+  }).join("\n");
+  const first = +base.split("-")[0] + 1;
+  const last = +site.asOf.split("-")[0];
+  const years = Array.from({ length: last - first + 1 }, (_, i) => first + i)
+    .map((y) => `<span style="--a:${monthsFrom(`${y}-01`, base)}">${y}</span>`).join("");
+  return `<ol class="st" style="--total:${total}">${rows}</ol>
+    <p class="yr" style="--total:${total}" aria-hidden="true">${years}</p>`;
+}
+
+/* The sample windows on the VortexFlow desktop. Small, but each one is a real little window. */
+const WINDOWS = {
+  plan: `<p class="wn-h">Quarterly plan</p><p>Ship less, finish more. Three goals, one owner each.</p><svg viewBox="0 0 120 44" aria-hidden="true"><path d="M2 42h116" stroke="#9aa7b8"/><path fill="#5a9db1" d="M8 26h14v15H8zM32 19h14v22H32zM56 22h14v19H56zM80 10h14v31H80z"/><path fill="#efb06f" d="M100 4h14v37h-14z"/></svg>`,
+  code: `<pre>static let seatsPerTurn = <b>8</b>\nstatic let wedgeGap: <i>Double</i> = <b>0.05</b>\n\n<em>// Straight up is the one place\n// you can find without looking.</em></pre>`,
+  notes: `<p class="wn-h">Packing list</p><ul><li>Charger</li><li>Rain jacket</li><li>The good headphones</li></ul>`,
+  slack: `<p><b>Asha</b> Can we try the darker blue?</p><p><b>Dev</b> It’s on staging now.</p><p><b>Asha</b> That’s the one.</p>`,
+  trains: `<p class="wn-h">Pune to Mumbai</p><table><tr><td>07:15</td><td>10:25</td></tr><tr><td>08:50</td><td>12:05</td></tr><tr><td>17:55</td><td>21:05</td></tr></table>`,
+  figma: `<svg viewBox="0 0 200 96" aria-hidden="true"><rect x="10" y="8" width="44" height="80" rx="7" fill="#fff"/><rect x="78" y="8" width="44" height="80" rx="7" fill="#fff"/><rect x="146" y="8" width="44" height="80" rx="7" fill="#fff"/><circle cx="32" cy="36" r="11" fill="#efb06f"/><rect x="18" y="62" width="28" height="6" rx="3" fill="#2f7391"/><rect x="86" y="18" width="28" height="30" rx="4" fill="#a5cbd3"/><rect x="86" y="56" width="28" height="5" rx="2.500" fill="#c4ccd8"/><rect x="86" y="66" width="18" height="5" rx="2.500" fill="#c4ccd8"/><path d="M158 46l7 8 14-17" fill="none" stroke="#2fb457" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="154" y="66" width="28" height="6" rx="3" fill="#2f7391"/><path d="M56 48h18M124 48h18" stroke="#7f6bd6" stroke-width="2"/></svg>`,
+  term: `<pre>$ swift build\n[41/41] Linking VortexFlow\n<b>Build complete!</b>\n$ <u> </u></pre>`,
+  music: `<div class="wn-m"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="6" fill="#7a566e"/><circle cx="30" cy="33" r="11" fill="#ffc46b"/><path fill="#2c345a" d="M0 36h60v18a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"/><path d="M20 42h20M24 47h12M27 52h6" stroke="#ffb866" stroke-width="2" stroke-linecap="round"/></svg><div><p class="wn-h">Low Tide</p><p>2:14</p></div></div>`,
+};
+
+const DESK_GEO = { n: 8, hub: 72, gap: 8, thick: 98, step: 9 };
+const windowSeats = (v) => v.windows.map((w) => ({ tag: "button", attrs: 'type="button"', icon: icon(w.icon, w.id === "slack" ? "ic-w" : ""), label: w.seat, tint: w.tint, k: w.app, t: w.title.replace(/\.(?=\w+$)/, "&#8203;."), s: "" }));
+
+function desk(site) {
+  const v = site.vortexflow;
+  const wins = v.windows.map((w, i) => `<div class="wn wn-${w.id}" data-win="${i}"><p class="wn-t"><i></i><i></i><i></i><span>${w.title}</span></p><div class="wn-b">${WINDOWS[w.id]}</div></div>`).join("\n");
+  return `<div class="desk" data-desk data-nosnippet>
+      <canvas class="sea" data-sea="night" data-hz=".7" data-hill=".14" data-sx=".78" data-sy=".34" data-seed="21" aria-hidden="true"></canvas>
+      <p class="dk-m" aria-hidden="true">${icon("/img/products/vortexflow.png")}<b data-front>Finder</b></p>
+      <div class="dk-w" aria-hidden="true">${wins}</div>
+      <div class="dk-s" data-dspiral role="group" aria-label="Sample windows in the VortexFlow spiral">${spiral({ id: "desk", geo: DESK_GEO, items: windowSeats(v), hub: "" })}</div>
+    </div>
+    <p class="dk-c"><button type="button" class="btn btn-l" data-dopen>Open it again</button><span data-dsay aria-live="polite">${v.demoHint}</span></p>`;
+}
+
+const circle = '<svg class="ring-i" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M9 60C2 24 40 1 70 6c34 7 38 66 0 84C38 104-2 92 4 50 8 26 30 8 60 3"/></svg>';
+
+function evidence(e) {
+  if (e.kind === "visits") {
+    const max = Math.max(...e.days);
+    const rest = e.days.filter((v) => v !== max);
+    return `<div class="chart" role="img" aria-label="Bar chart of ${e.days.length} days. The 1st had ${max} visits. Every other day had between ${Math.min(...rest)} and ${Math.max(...rest)}.">${e.days.map((v) => `<i${v === max ? ' class="catch"' : ""} style="--h:${Math.max(1.6, (v / max) * 100).toFixed(1)}%">${v === max ? circle : ""}</i>`).join("")}</div><p class="axis" aria-hidden="true"><span>1st</span><span>10th</span><span>20th</span><span>31st</span></p>`;
+  }
+  if (e.kind === "diff") {
+    return `<div class="diff"><p class="m"><span class="vh">Removed: </span><span aria-hidden="true">- </span>${esc(e.minus)}</p><p class="p"><span class="vh">Added: </span><span aria-hidden="true">+ </span>${esc(e.plus[0])}<span class="catch">${esc(e.plus[1])}${circle}</span>${esc(e.plus[2])}</p></div><p class="res">${e.result}</p>`;
+  }
+  return `<dl class="facts">${e.rows.map(([a, b], i) => `<div><dt>${a}</dt><dd>${i === e.catch ? `<span class="catch">${b}${circle}</span>` : b}</dd></div>`).join("")}</dl>`;
+}
+
+const MINE = { ship: "I’d ship it.", back: "I’d send it back.", ask: "I’d ask first." };
+
+function game(site) {
+  const jobs = site.jobs.map((j, i) => `<li class="job" data-job="${i}" data-right="${j.right}">
+        <p class="card-h"><span class="av"><img src="${j.icon}" alt="${j.app}" width="28" height="28">${mark("need")}</span><b>${j.title}</b></p>
+        <p class="job-q" tabindex="-1">“${j.claim}”</p>
+        <div class="ev"><p class="ev-c">${j.evidence.caption}</p>${evidence(j.evidence)}</div>
+        <p class="job-a"><button type="button" data-c="ship">Ship it</button><button type="button" data-c="back">Send it back</button><button type="button" data-c="ask">Ask someone first</button></p>
+        <div class="job-v"><img src="/img/mahesh-96.jpg" alt="" width="44" height="44" loading="lazy"><p><strong>${MINE[j.right]}</strong> <span data-why>${j.says[j.right]}</span></p></div>
+        <p class="job-n"><button type="button" data-next>${i === site.jobs.length - 1 ? "See how we did" : "Next one"}</button></p>
+      </li>`).join("\n");
+  const chips = site.jobs.map((j, i) => `<li><button type="button" class="fchip" data-f="${i}" data-s="need" aria-pressed="${i === 0}"><span class="av"><img src="${j.icon}" alt="" width="24" height="24">${mark("need")}</span><span class="fl">${j.title}</span><span class="vh" data-fs>, needs you</span></button></li>`).join("");
+  return `<div class="film" id="judge" data-film data-glow="need" data-nosnippet>
+    <canvas class="sea" data-sea="dusk" data-hz=".58" data-sx=".74" data-sy=".9" data-seed="7" aria-hidden="true"></canvas>
+    <div class="film-c">
+      <p class="made">${site.limbo.madeUp}</p>
+      <ol class="jobs">${jobs}
+      <li class="job job-end" data-end>
+        <p class="card-h"><b>Your answers and mine</b></p>
+        <p class="job-q" tabindex="-1" data-score></p>
+        <table><thead><tr><th scope="col">Job</th><th scope="col">You</th><th scope="col">Me</th></tr></thead><tbody></tbody></table>
+        <p class="job-n"><a href="#how">See how I work</a><button type="button" data-again>Go again</button></p>
+      </li></ol>
+    </div>
+    <div class="film-b"><ul class="fs" aria-label="The four sessions, in Limbo’s strip">${chips}</ul></div>
+    <script type="application/json" data-says>${JSON.stringify(site.jobs.map((j) => ({ title: j.title, right: j.right, says: j.says }))).replace(/</g, "\\u003c")}</script>
   </div>`;
 }
 
-function mobileDock(page = "home") {
-  const prefix = page === "home" ? "" : "/";
-  return `<nav class="mobile-dock" aria-label="Mobile navigation">
-    <a href="${prefix}#overview" data-spy="overview"${page === "home" ? ' class="is-on"' : ""}>Home</a>
-    <a href="${prefix}#shipped" data-spy="shipped">Work</a>
-    <a href="${prefix}#track" data-spy="track">Career</a>
-    <a href="/blog/" data-spy="writing"${page === "blog" ? ' class="is-on" aria-current="page"' : ""}>Blog</a>
-    <a href="${prefix}#inbound" data-spy="inbound">Talk</a>
-  </nav>`;
-}
+/* Phones get a crop of the strip that is large enough to read. */
+const stripPicture = (i) => `<picture><source media="(max-width:720px)" srcset="${i.phone}" width="${i.phoneWidth}" height="${i.height}"><img src="${i.src}" width="${i.width}" height="${i.height}" alt="${i.alt}" loading="lazy"></picture>`;
 
-function hero(site, { current, live }) {
-  const x = site.doors.find((door) => door.kind === "x");
-  const linkedin = site.doors.find((door) => door.kind === "linkedin");
-  const github = site.reach.find((item) => item.kind === "github");
-  const orgLink = current
-    ? current.orgUrl
-      ? `<a href="${esc(current.orgUrl)}" rel="noopener">${esc(current.org)}</a>`
-      : esc(current.org)
-    : "";
-  const railRole = current ? `${current.title} at ${current.org}` : "";
+/* ---------- home ---------- */
 
-  const miniApps = live
-    .map(
-      (p) => `<a class="mini-app" href="#${slug(p.name)}">
-              <span class="mini-app-ico${p.logoFull ? "" : " is-white"}"><img src="${esc(p.logo)}" alt=""></span>
-              <span><strong>${esc(p.name)}</strong><small>${esc(p.shortTag || p.tag)}</small></span>
-            </a>`,
-    )
-    .join("");
-
-  const socialTiles = [
-    linkedin
-      ? `<a href="${esc(linkedin.href)}" rel="noopener" aria-label="LinkedIn" title="LinkedIn">${SOCIAL_ICONS.linkedin}</a>`
-      : "",
-    github
-      ? `<a href="${esc(github.href)}" rel="noopener" aria-label="GitHub" title="GitHub">${SOCIAL_ICONS.github}</a>`
-      : "",
-    x ? `<a href="${esc(x.href)}" rel="noopener" aria-label="X" title="X">${SOCIAL_ICONS.x}</a>` : "",
-    site.person.email
-      ? `<a href="mailto:${esc(site.person.email)}" aria-label="Email ${esc(site.person.email)}" title="${esc(site.person.email)}">${SOCIAL_ICONS.mail}</a>`
-      : "",
-  ].join("");
-
-  return `<section class="hero" id="overview" data-section tabindex="-1">
-      <div class="hero-rail">
-        <span class="live-pill">
-          <i class="live-dot" aria-hidden="true"></i>
-          <span>${esc(site.person.eyebrow)}</span>
-        </span>
-        <span>
-          <time data-ist-clock>IST</time> · ${esc(site.person.railLocation || site.person.location)}${railRole ? ` · ${esc(railRole)}` : ""}
-        </span>
-      </div>
-
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 class="hero-h1">${esc(site.person.headline[0])}<br>${esc(site.person.headline[1])} <em>${esc(site.person.headline[2])}</em></h1>
-          <p class="hero-lede">${esc(site.person.how)}</p>
-          <p class="hero-sub">${esc(site.person.intro)}</p>
-          <div class="hero-actions">
-            <a class="btn btn-solid" href="#shipped"><span>Explore shipped tools</span><span aria-hidden="true">↘</span></a>
-            ${x ? btn(x.href, "x", "Message on X", "btn-ghost") : ""}
-          </div>
-        </div>
-
-        <aside class="spec-card dossier" aria-label="About ${esc(site.person.name)}">
-          <div class="dossier-top">
-            <div class="portrait-frame">
-              <img class="portrait-dark" src="${esc(site.person.photo.src)}" alt="${esc(site.person.photo.alt)}" width="168" height="168" fetchpriority="high">
-              <img class="portrait-light" src="${esc(site.person.photo.lightSrc)}" alt="${esc(site.person.photo.lightAlt)}" width="168" height="168" fetchpriority="high">
-            </div>
-            <div class="dossier-id">
-              <h2>${esc(site.person.name)}</h2>
-              ${current ? `<p class="dossier-role">${esc(current.title)}<br>at ${orgLink}</p>` : ""}
-              <p class="dossier-loc">${esc(site.person.location)}</p>
-            </div>
-          </div>
-          <div class="dossier-apps">${miniApps}</div>
-          <div class="dossier-links" aria-label="Social profiles">${socialTiles}</div>
-        </aside>
-      </div>
-
-      <ol class="telemetry">
-        <li><a href="#track"><strong>${yearsSince(site.roles.at(-1).start)}+<i>→</i></strong><span>Years shipping software</span></a></li>
-        <li><a href="#shipped"><strong>${String(live.length).padStart(2, "0")}<i>→</i></strong><span>Open-source macOS tools</span></a></li>
-        <li><a href="#writing"><strong>${String(site.writing.length).padStart(2, "0")}<i>→</i></strong><span>Essays on AI engineering</span></a></li>
-        <li><div><strong>100%</strong><span>Still writing production code</span></div></li>
-      </ol>
-    </section>`;
-}
-
-function limboBadge(state) {
-  if (state === "waiting") return `<span class="limbo-badge is-wait" aria-hidden="true">!</span>`;
-  if (state === "running") return `<span class="limbo-badge is-run" aria-hidden="true"></span>`;
-  return `<span class="limbo-badge is-done" aria-hidden="true">✓</span>`;
-}
-
-function limboAvatar(session, state = session.state) {
-  return `<span class="limbo-avatar"><img src="${esc(session.icon)}" alt="" width="22" height="22">${limboBadge(state)}</span>`;
-}
-
-function renderLimboStage() {
-  const waiting = LIMBO_SESSIONS.find((s) => s.state === "waiting");
-  const running = LIMBO_SESSIONS.filter((s) => s.state === "running");
-  const finished = LIMBO_SESSIONS.filter((s) => s.state === "finished");
-  const activeChips = [waiting, ...running];
-
-  return `<div class="inst-stage">
-            <div class="stage-bar">
-              <span class="mac-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span data-screen-title>Limbo · keep-on-top window</span>
-              <span class="stage-badge">Try List &amp; Strip</span>
-            </div>
-            <div class="stage-canvas">
-              <div class="limbo-shell">
-                <div class="limbo-demo" data-limbo-demo data-layout="list" data-glow="waiting">
-                  <div class="limbo-head">
-                    <img class="limbo-mark" src="/img/products/limbo.svg" alt="" width="20" height="20">
-                    <span class="limbo-strip-label">Full-screen video letterbox</span>
-                    <div class="limbo-counts" role="group" aria-label="Filter sessions">
-                      <button type="button" class="limbo-chip" data-limbo-filter="running" aria-pressed="false"><i class="limbo-dot" aria-hidden="true"></i><span data-limbo-count="running">${running.length}</span> running</button>
-                      <button type="button" class="limbo-chip is-wait" data-limbo-filter="waiting" aria-pressed="false"><i class="limbo-dot-bang" aria-hidden="true">!</i>1 needs you</button>
-                      <button type="button" class="limbo-chip is-snoozed" data-limbo-reset hidden>Reset</button>
-                    </div>
-                    <div class="limbo-mode" role="group" aria-label="Window layout">
-                      <button type="button" class="is-on" data-limbo-layout="list" aria-pressed="true">List</button>
-                      <button type="button" data-limbo-layout="strip" aria-pressed="false">Strip</button>
-                    </div>
-                  </div>
-                  <div class="limbo-list" data-limbo-list>
-                    <div class="limbo-group" data-limbo-group="waiting">
-                      <p class="limbo-sec"><span>Waiting on you</span><b>1</b><i></i></p>
-                      <div class="limbo-card" data-limbo-item="${esc(waiting.id)}">
-                        <div class="limbo-card-top">
-                          ${limboAvatar(waiting)}
-                          <span class="limbo-card-title">${esc(waiting.title)}</span>
-                          <time class="limbo-time">${esc(waiting.time)}</time>
-                        </div>
-                        <p class="limbo-q">${esc(waiting.question)}</p>
-                        <div class="limbo-actions">${waiting.actions
-                          .map(
-                            (label, idx) =>
-                              `<button type="button" class="limbo-act${idx === 0 ? " is-primary" : ""}" data-limbo-answer="${esc(label)}">${esc(label)} <span aria-hidden="true">↗</span></button>`,
-                          )
-                          .join("")}</div>
-                      </div>
-                    </div>
-                    <div class="limbo-group" data-limbo-group="running">
-                      <p class="limbo-sec"><span>Running</span><b>${running.length}</b><i></i></p>
-                      <div class="limbo-rows">${running
-                        .map(
-                          (row) => `<button type="button" class="limbo-row is-running" data-limbo-item="${esc(row.id)}" aria-pressed="false">
-                        ${limboAvatar(row)}
-                        <span class="limbo-row-text"><strong>${esc(row.title)}</strong><span class="limbo-sub">${esc(row.detail)}</span></span>
-                        <time class="limbo-time">${esc(row.time)}</time>
-                      </button>`,
-                        )
-                        .join("")}</div>
-                    </div>
-                    <div class="limbo-group" data-limbo-group="finished">
-                      <p class="limbo-sec"><span>Finished</span><b data-limbo-group-count="finished">${finished.length}</b><i></i></p>
-                      <div class="limbo-rows">
-                        <button type="button" class="limbo-row is-finished" data-limbo-item="${esc(waiting.id)}" data-limbo-answered-row hidden aria-pressed="false">
-                          ${limboAvatar(waiting, "finished")}
-                          <span class="limbo-row-text"><strong>${esc(waiting.title)}</strong><span class="limbo-pill-tag" data-limbo-answered-tag>Answered</span></span>
-                          <time class="limbo-time">now</time>
-                        </button>${finished
-                          .map(
-                            (row) => `<button type="button" class="limbo-row is-finished" data-limbo-item="${esc(row.id)}" aria-pressed="false">
-                          ${limboAvatar(row)}
-                          <span class="limbo-row-text"><strong>${esc(row.title)}</strong></span>
-                          <time class="limbo-time">${esc(row.time)}</time>
-                        </button>`,
-                          )
-                          .join("")}
-                      </div>
-                    </div>
-                    <div class="limbo-filter-bar" data-limbo-filter-bar hidden>
-                      <span data-limbo-filter-summary>Showing 1 of 5</span>
-                      <button type="button" class="limbo-show-all" data-limbo-clear-filter>Show all</button>
-                    </div>
-                  </div>
-                  <div class="limbo-strip" data-limbo-strip hidden>
-                    <div class="limbo-strip-bar" role="group" aria-label="One-line strip sessions">
-                      <img class="limbo-strip-mark" src="/img/products/limbo.svg" alt="" width="18" height="18"><span class="limbo-strip-sep" aria-hidden="true"></span>${activeChips
-                        .map(
-                          (row, idx) => `<button type="button" class="limbo-strip-chip is-${esc(row.state)}${idx === 0 ? " is-on" : ""}" data-limbo-strip-chip="${esc(row.id)}" aria-pressed="${idx === 0}">
-                        ${limboAvatar(row)}
-                        <span class="limbo-strip-name">${esc(row.shortTitle)}</span>
-                        <time>${esc(row.time)}</time>
-                      </button>`,
-                        )
-                        .join("")}<span class="limbo-strip-sep" aria-hidden="true"></span>${finished
-                          .map(
-                            (row) => `<button type="button" class="limbo-strip-chip is-finished" data-limbo-strip-chip="${esc(row.id)}" aria-pressed="false">
-                        ${limboAvatar(row)}
-                        <span class="limbo-strip-name">${esc(row.shortTitle)}</span>
-                        <time>${esc(row.time)}</time>
-                      </button>`,
-                          )
-                          .join("")}
-                    </div>
-                    <div class="cinema-frame">
-                      <div class="limbo-popover" data-limbo-popover></div>
-                      <div class="cinema-caption">
-                        <span>WIDESCREEN 16:9 FULL-SCREEN APP</span>
-                        <span>STRIP NEVER COVERS THE FRAME</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p class="stage-note" data-session-log role="status" aria-live="polite" aria-atomic="true">
-              Answer the waiting card, filter by state, or switch to Strip to see the full-screen cinema layout.
-            </p>
-          </div>`;
-}
-
-function renderSpiralStage(product) {
-  return `<div class="inst-stage">
-            <div class="stage-bar">
-              <span class="mac-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>${esc(product.name)} · spatial spiral overlay</span>
-              <span class="stage-badge">Live interactive demo</span>
-            </div>
-            <div class="stage-canvas">
-              <div class="spiral-stage"><vortex-spiral glass appearance="dark" instant static nohint></vortex-spiral></div>
-            </div>
-            <p class="stage-note">Hover or tap any radial seat to preview that window in the central hub.</p>
-          </div>`;
-}
-
-function renderInstrument(product, index) {
-  const stage = product.demo === "spiral" ? renderSpiralStage(product) : renderLimboStage();
-  const primary = product.url
-    ? `<a href="${esc(product.url)}" rel="noopener">${esc(product.action)} <span aria-hidden="true">↗</span></a>`
-    : "";
-  const source =
-    product.repo && product.repo !== product.url
-      ? `<a class="is-quiet" href="${esc(product.repo)}" rel="noopener">Source on GitHub ↗</a>`
-      : "";
-  const specs = (product.specs || [])
-    .map((s) => `<li><span>${esc(s.label)}</span><strong>${esc(s.value)}</strong></li>`)
-    .join("");
-  return `<article class="spec-card instrument reveal" id="${slug(product.name)}">
-          <div class="inst-copy">
-            <div>
-              <div class="inst-head">
-                <span class="inst-plate ${product.logoFull ? "is-full" : "is-white"}"><img src="${esc(product.logo)}" alt="${esc(product.name)}"></span>
-                <span class="inst-idx">Instrument 0${index + 1} · ${esc(product.badge || "Open Source")}</span>
-              </div>
-              <p class="inst-kicker">${esc(product.tag)}</p>
-              <h3><a href="${esc(product.url)}" rel="noopener">${esc(product.name)}</a></h3>
-              <p class="inst-desc">${esc(product.oneLiner)}</p>
-              ${specs ? `<ul class="spec-list">${specs}</ul>` : ""}
-            </div>
-            <div class="inst-links">${primary}${source}</div>
-          </div>
-          ${stage}
-        </article>`;
-}
-
-function renderPrinciples(site) {
-  const cards = site.foundations
-    .map(
-      (item) => `<li class="spec-card p-card reveal">
-          <div class="p-top">
-            <span class="p-code">${esc(item.code)} · ${esc(item.lens)}</span>
-            ${PRINCIPLE_GLYPHS[item.glyph] || ""}
-          </div>
-          <div>
-            <h3>${esc(item.title)}</h3>
-            <p>${esc(item.body)}</p>
-          </div>
-        </li>`,
-    )
-    .join("");
-  return `<section id="foundations" data-section tabindex="-1">
-      <header class="sec-head reveal">
-        <p class="sec-tag">02 / Operating Principles</p>
-        <h2>How I <em>architect</em> &amp; ship.</h2>
-        <p class="sec-dek">Four habits that shape every system I build, from agent orchestration down to interaction latency.</p>
-      </header>
-      <ol class="principles-grid">${cards}</ol>
-    </section>`;
-}
-
-function renderTrack(site, groups) {
-  const firstYear = site.roles.at(-1).start.slice(0, 4);
-  const current = site.roles.find((r) => r.end === null);
-  const cards = groups
-    .map((group) => {
-      const name = group.orgUrl
-        ? `<a href="${esc(group.orgUrl)}" rel="noopener">${esc(group.org)}</a>`
-        : esc(group.org);
-      const isCurrent = group.titles.some((t) => t.end === null);
-      const titles = group.titles
-        .map(
-          (role) => `<li${role.end === null ? ' class="is-now"' : ""}>
-                <strong>${esc(role.title)}</strong>
-                <time datetime="${esc(role.start)}">${esc(span(role.start, role.end))}</time>
-                ${role.notes[0] ? `<p>${esc(role.notes[0])}</p>` : ""}
-              </li>`,
-        )
-        .join("");
-      return `<li class="spec-card org-card reveal">
-            <div class="org-head">
-              <span class="org-plate"><img src="${esc(group.logo)}" alt="${esc(group.org)}"></span>
-              <div class="org-title-wrap">
-                <h3>${name}</h3>
-                <p class="org-meta">${esc(yearRange(group))} · ${esc(group.location)}</p>
-              </div>
-              ${isCurrent ? '<span class="org-now-tag">Current</span>' : ""}
-            </div>
-            <ol class="roles-list">${titles}</ol>
-          </li>`;
-    })
-    .join("");
-
-  return `<section id="track" data-section tabindex="-1">
-      <div class="track-layout">
-        <div class="track-aside reveal">
-          <p class="sec-tag">03 / Career Arc</p>
-          <h2>Built <em>along</em><br>the way.</h2>
-          <p>From intern to leading an engineering team, staying hands-on across search intelligence, serverless platforms, and AI systems.</p>
-          <div class="arc-meter">
-            <div class="arc-meter-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="arc-meter-labels">
-              <span>${esc(firstYear)} · Intern</span>
-              <strong>${current ? esc(current.title.replace("Engineering Manager", "EM")) : "Present"}</strong>
-            </div>
-          </div>
-        </div>
-        <ol class="timeline">${cards}</ol>
-      </div>
-    </section>`;
-}
-
-function renderWriting(site) {
-  const posts = postsByDate(site).slice(0, 3);
-  const [lead, ...rest] = posts;
-  const leadHtml = lead
-    ? `<a class="spec-card essay-lead reveal" href="${esc(lead.href)}" rel="noopener">
-          <div>
-            <div class="essay-meta">
-              <span class="essay-pill">Latest${lead.topic ? ` · ${esc(lead.topic)}` : ""}</span>
-              <time datetime="${esc(lead.date)}">${esc(formatDate(lead.date))}</time>
-            </div>
-            <h3>${esc(lead.title)}</h3>
-            <p>${esc(lead.dek)}</p>
-          </div>
-          <span class="essay-read">Read essay on LinkedIn <span aria-hidden="true">↗</span></span>
-        </a>`
-    : "";
-  const stackHtml = rest
-    .map(
-      (piece) => `<a class="spec-card essay-mini reveal" href="${esc(piece.href)}" rel="noopener">
-            <div>
-              <div class="essay-meta">
-                ${piece.topic ? `<span>${esc(piece.topic)}</span><span>·</span>` : ""}
-                <time datetime="${esc(piece.date)}">${esc(formatDate(piece.date))}</time>
-              </div>
-              <h3>${esc(piece.title)}</h3>
-              <p>${esc(piece.dek)}</p>
-            </div>
-            <span class="essay-read">Read on LinkedIn <span aria-hidden="true">↗</span></span>
-          </a>`,
-    )
-    .join("");
-
-  return `<section id="writing" data-section tabindex="-1">
-      <header class="sec-head reveal">
-        <p class="sec-tag">04 / Field Notes</p>
-        <h2>Notes from <em>the work.</em></h2>
-        <p class="sec-dek">${esc(site.blog.description)}</p>
-      </header>
-      <div class="reading-grid">
-        ${leadHtml}
-        <div class="essay-stack">${stackHtml}</div>
-      </div>
-      <a class="all-posts-link" href="/blog/">View all posts <span aria-hidden="true">↗</span></a>
-    </section>`;
-}
-
-function renderInbound(site) {
-  const x = site.doors.find((door) => door.kind === "x");
-  const linkedin = site.doors.find((door) => door.kind === "linkedin");
-  const copy = site.inbound;
-  const scopes = (copy.scopes || []).map((s) => `<li>${esc(s)}</li>`).join("");
-  return `<section id="inbound" data-section tabindex="-1">
-      <div class="spec-card chamber reveal">
-        <svg class="crosshair tl" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M7 0v14M0 7h14"/></svg>
-        <svg class="crosshair tr" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M7 0v14M0 7h14"/></svg>
-        <svg class="crosshair bl" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M7 0v14M0 7h14"/></svg>
-        <svg class="crosshair br" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M7 0v14M0 7h14"/></svg>
-        <p class="chamber-eyebrow">${esc(copy.eyebrow)}</p>
-        <h2>${esc(copy.headline[0])}<br><em>${esc(copy.headline[1])}</em></h2>
-        <p class="chamber-copy">${esc(copy.body)}</p>
-        ${scopes ? `<ul class="scope-pills">${scopes}</ul>` : ""}
-        <div class="chamber-actions">
-          ${x ? btn(x.href, "x", x.label, "btn-solid") : ""}
-          ${linkedin ? btn(linkedin.href, "linkedin", linkedin.label, "btn-ghost") : ""}
-        </div>
-        ${
-          site.person.email
-            ? `<div class="email-pill">
-          <a class="email-link" href="mailto:${esc(site.person.email)}">${SOCIAL_ICONS.mail}<span>${esc(site.person.email)}</span></a>
-          <button type="button" class="email-copy" data-copy-email="${esc(site.person.email)}" aria-label="Copy email address">Copy</button>
-        </div>`
-            : ""
-        }
-      </div>
-    </section>`;
-}
-
-export function renderHome(site) {
-  const live = site.products.filter((p) => p.status === "live");
-  const current = site.roles.find((role) => role.end === null);
-  const groups = groupRoles(site.roles);
-
-  return `${head(site, {
-    title: site.person.name,
-    description: `${site.person.who} ${site.person.how}`,
-    demos: true,
-  })}
-<body>
-  <a class="skip" href="#overview">Skip to content</a>
-  ${dock(site, { nav: true, page: "home" })}
-  <main class="stage">
-    ${hero(site, { current, live })}
-    <section id="shipped" data-section tabindex="-1">
-      <header class="sec-head reveal">
-        <p class="sec-tag">01 / Shipped Instruments</p>
-        <h2>Small tools.<br><em>Real</em> daily leverage.</h2>
-        <p class="sec-dek">Native macOS tools I built for my own workflow, use every day, and keep open source. Try both live right here.</p>
-      </header>
-      <div class="instruments">${live.map((p, i) => renderInstrument(p, i)).join("")}</div>
-    </section>
-    ${renderPrinciples(site)}
-    ${renderTrack(site, groups)}
-    ${renderWriting(site)}
-    ${renderInbound(site)}
-  </main>
-  <footer class="foot">
-    <span>${esc(site.person.name)} · ${esc(site.person.aside)}</span>
-    <div class="foot-end">
-      ${site.person.email ? `<a href="mailto:${esc(site.person.email)}">${esc(site.person.email)}</a>` : ""}
-      <a href="#overview">Back to top ↑</a>
-    </div>
-  </footer>
-  ${mobileDock("home")}
-  <script src="${assets["/js/theme.js"]}" defer></script>
-</body>
-</html>
-`.replace(/[ \t]+\n/g, "\n");
-}
-
-function blogPost(piece, index) {
-  const publisher = new URL(piece.href).hostname.replace(/^www\./, "");
-  const source = publisher === "linkedin.com" ? "LinkedIn" : publisher;
-  return `<li><article>
-      <a class="spec-card blog-post${index === 0 ? " is-latest" : ""}" href="${esc(piece.href)}" rel="noopener">
-        <div class="post-meta">${index === 0 ? '<span class="latest-label">Latest post</span>' : ""}${piece.topic ? `<span>${esc(piece.topic)}</span>` : ""}<time datetime="${esc(piece.date)}">${esc(formatDate(piece.date))}</time><span>${esc(source)}</span></div>
-        <h2>${esc(piece.title)}</h2>
-        <p>${esc(piece.dek)}</p>
-        <span class="post-read">Read on ${esc(source)} <span aria-hidden="true">↗</span></span>
-      </a>
-    </article></li>`;
-}
-
-export function renderBlog(site) {
-  const posts = postsByDate(site);
-  const author = { "@type": "Person", name: site.person.name, url: `${site.origin}/` };
-  return `${head(site, {
-    title: `Blog · ${site.person.name}`,
-    description: site.blog.description,
-    path: "/blog/",
-    type: "website",
-    structuredData: {
-      "@context": "https://schema.org",
-      "@type": "Blog",
-      name: `${site.person.name} · Blog`,
-      description: site.blog.description,
-      url: `${site.origin}/blog/`,
-      author,
-      blogPost: posts.map((post) => ({
-        "@type": "BlogPosting",
-        headline: post.title,
-        description: post.dek,
-        datePublished: post.date,
-        url: post.href,
-        author,
-      })),
+export function renderHome(site, dates = {}) {
+  const p = site.person, q = site.quattr, v = site.vortexflow, l = site.limbo, t = site.post, o = site.origin;
+  const seats = homeSeats(site);
+  const graph = [
+    website(site),
+    {
+      "@type": "ProfilePage",
+      "@id": `${o}/#profile`,
+      url: `${o}/`,
+      name: site.meta.home.title,
+      description: site.meta.home.description,
+      inLanguage: "en",
+      isPartOf: { "@id": `${o}/#website` },
+      dateCreated: "2026-09-21",
+      ...(dates["/"] ? { dateModified: dates["/"] } : {}),
+      primaryImageOfPage: { "@type": "ImageObject", url: `${o}/img/mahesh-1x1.jpg` },
+      mainEntity: { "@id": `${o}/#person` },
     },
-  })}
-<body>
-  <a class="skip" href="#blog-content">Skip to content</a>
-  ${dock(site, { nav: true, page: "blog" })}
-  <main class="stage blog-stage" id="blog-content" tabindex="-1">
-    <header class="blog-intro">
-      <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to home</a>
-      <p class="sec-tag">Field Notes · Blog</p>
-      <h1>Notes from <em>the work.</em></h1>
-      <p class="blog-description">${esc(site.blog.description)}</p>
-      <div class="blog-author">
-        <img class="portrait portrait-dark" src="${esc(site.person.photo.src)}" alt="" width="42" height="42">
-        <img class="portrait portrait-light" src="${esc(site.person.photo.lightSrc)}" alt="" width="42" height="42">
-        <span>By ${esc(site.person.name)}</span>
-      </div>
-    </header>
-    <section class="blog-archive" aria-label="All posts">
-      <div class="archive-heading"><p>All posts</p><span>${posts.length} ${posts.length === 1 ? "essay" : "essays"} · Newest first</span></div>
-      <ol class="blog-posts">${posts.map(blogPost).join("\n")}</ol>
-    </section>
-  </main>
-  <footer class="foot">
-    <span>${esc(site.person.name)} · ${esc(site.person.aside)}</span>
-    <div class="foot-end">
-      ${site.person.email ? `<a href="mailto:${esc(site.person.email)}">${esc(site.person.email)}</a>` : ""}
-      <a href="/">Back to home ↗</a>
+    person(site),
+    software(site, v),
+    software(site, l),
+  ];
+  const top = head(site, { path: "/", ...site.meta.home, image: "/img/og-home.jpg", imageAlt: `${p.name}, ${p.title} at Quattr: a cartoon Mahesh working on a laptop on a rope cot, above a village and its fields`, graph, preload: `<link rel="preload" as="image" href="${p.photo.src}">\n` });
+
+  const body = `${sunButton}
+
+<main id="main">
+<section class="hero" id="top" data-sec="top">
+<div class="stage" data-village="${site.hero.village}">
+  <canvas class="sea" data-sea="noon" data-hz=".62" data-hzm=".72" data-hill=".1" data-sx=".78" data-sy=".4" data-seed="3" aria-hidden="true"></canvas>
+  <canvas class="sea" data-scene aria-hidden="true"></canvas>
+  <div class="hero-c">
+    <h1 tabindex="-1"><img src="${p.photo.src}" width="56" height="56" alt="">${p.name}</h1>
+    <p class="hero-l">${p.statement}</p>
+    ${site.hero.paragraphs.map((s) => `<p class="hero-p">${s}</p>`).join("\n    ")}
+    <p class="hero-a"><a class="btn" href="mailto:${p.email}">${p.email}</a><a class="btn btn-l" rel="me noopener" href="${site.links.linkedin}">LinkedIn</a></p>
+  </div>
+  <div class="climb" data-climb><p class="when" data-when aria-hidden="true"></p></div>
+  <button class="cue" type="button" data-cue><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.4-5.3M7.6 3v4.1h4.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Skip to now</span></button>
+  <button class="snd" type="button" data-sound="/js/sound.js?v=${version("src/sound.js")}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor"/><path class="snd-w" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="snd-x" d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Turn on sound</span></button>
+</div>
+</section>
+
+<section class="s s-ca" id="career" data-sec="career">
+  <div class="w two">
+    <h2 tabindex="-1">${q.heading}</h2>
+    <div class="txt">
+      <p class="lead">${q.lead}</p>
+      ${q.body.map((s) => `<p>${s}</p>`).join("\n      ")}
+      <p class="acts"><a class="btn" href="${q.url}">See what Quattr does</a><a class="lnk" rel="me noopener" href="${site.links.linkedin}">LinkedIn</a></p>
     </div>
-  </footer>
-  ${mobileDock("blog")}
-  <script src="${assets["/js/theme.js"]}" defer></script>
-</body>
-</html>
-`.replace(/[ \t]+\n/g, "\n");
+  </div>
+  <div class="w ca" data-flat>
+    <div class="ca-h"><h3>${q.timeline}</h3><p>${q.timelineNote}</p></div>
+    ${timeline(site)}
+  </div>
+</section>
+
+<section class="s s-vf" id="vortexflow" data-sec="vortexflow">
+  <div class="w two">
+    <h2 tabindex="-1">${v.heading}</h2>
+    <div class="txt">
+      <p class="lead">${v.lead}</p>
+      <p>${v.body}</p>
+      <p class="acts"><a class="btn" href="/vortexflow/">How I built VortexFlow</a><a class="lnk" href="${v.url}">Get the app</a><a class="lnk" href="${v.repo}">VortexFlow source on GitHub</a></p>
+    </div>
+  </div>
+  <div class="w vf-d">
+    ${desk(site)}
+  </div>
+</section>
+
+<section class="s s-li" id="limbo" data-sec="limbo">
+  <div class="w two">
+    <h2 tabindex="-1">${l.heading}</h2>
+    <div class="txt">
+      <p class="lead">${l.lead}</p>
+      <p>${l.body}</p>
+      <p class="acts"><a class="btn" href="/limbo/">How I built Limbo</a><a class="lnk" href="${l.repo}">Limbo source on GitHub</a></p>
+    </div>
+  </div>
+  <figure class="w li-r"><a href="/limbo/">${stripPicture(l.page.strip)}</a><figcaption>The real Limbo, with sample sessions.</figcaption></figure>
+  ${game(site)}
+</section>
+
+<section class="s s-ho" id="how" data-sec="how">
+  <div class="w">
+    <h2 tabindex="-1">${site.how.heading}</h2>
+    <ol class="qs">
+      ${site.how.questions.map((x) => `<li><h3>${x.q}</h3><div><p class="lead">${x.a}</p><p>${x.proof} <a href="${x.link[1]}">${x.link[0]}</a></p></div></li>`).join("\n      ")}
+    </ol>
+    <div class="hab">
+      ${site.how.habits.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+
+<section class="s s-po" id="post" data-sec="post">
+  <div class="w po">
+    <div class="po-h"><h2 tabindex="-1">${t.heading}</h2><p class="lead">${t.about}</p></div>
+    <article class="tw">
+      <p class="tw-h"><img src="/img/mahesh-96.jpg" alt="" width="52" height="52" loading="lazy"><span><b>${p.name}</b> <br>${t.handle}, ${time(t.date)}</span></p>
+      <blockquote cite="${t.url}">${t.text.map((s) => `<p>${esc(s)}</p>`).join("")}</blockquote>
+      <p class="tw-s">${t.stats}. Counted on ${time(t.counted)}.</p>
+      <p><a class="btn btn-l" href="${t.url}">Read it on X</a></p>
+    </article>
+    <a class="tw-i" href="${t.url}"><img src="${t.image.small}" srcset="${t.image.small} 1200w, ${t.image.large} 2048w" sizes="(max-width:980px) 100vw, 56vw" width="${t.image.width}" height="${t.image.height}" loading="lazy" alt="${t.image.alt}"></a>
+  </div>
+  <div class="w pa">
+    <img src="${t.panel.image.src}" width="${t.panel.image.width}" height="${t.panel.image.height}" loading="lazy" alt="${t.panel.image.alt}">
+    <div class="pa-t">
+      <h3>${t.panel.heading}</h3>
+      <p>${t.panel.body} <a href="${t.panel.url}">See the panel on X</a></p>
+      <p>On ${time(t.also.date)} I opened <a href="${t.also.url}">another post</a> with “${esc(t.also.quote)}”</p>
+    </div>
+  </div>
+</section>
+
+<section class="s s-wr" id="writing" data-sec="writing">
+  <div class="w wr">
+    <div class="wr-h"><h2 tabindex="-1">${site.blog.heading}</h2><p>${site.blog.lead}</p></div>
+    ${essays(byDate(site.writing).slice(0, 3))}
+  </div>
+</section>
+
+<section class="s s-he" id="hello" data-sec="hello">
+  <canvas class="sea" data-sea="late" data-hz=".77" data-sx=".3" data-sy=".95" data-seed="11" aria-hidden="true"></canvas>
+  <div class="w he">
+    <h2 tabindex="-1">${site.hello.heading}</h2>
+    <div class="card" data-hello>
+      <p class="card-h"><span class="av"><img src="/img/mahesh-96.jpg" alt="Mahesh Auti" width="44" height="44" loading="lazy"><i class="mk mk-need" data-hm aria-hidden="true"></i></span><b>${p.name}</b></p>
+      <h3>${site.hello.card}</h3>
+      <p class="card-p">${site.hello.body}</p>
+      <p class="card-a"><a href="mailto:${p.email}">Email me</a><a rel="me noopener" href="${site.links.linkedin}">LinkedIn</a><a rel="me noopener" href="${site.links.x}">Message on X</a></p>
+      <p class="card-e"><span>${p.email}</span> <button type="button" data-copy="${p.email}">Copy</button></p>
+    </div>
+  </div>
+</section>
+</main>
+
+${footer(site, true)}
+
+${menu(site)}
+<p class="vh" data-live role="status"></p>`;
+  return shell(top, body, "home");
+}
+
+const essays = (posts, h = "h3") => `<ul class="es">${posts.map((w) => `<li><${h}><a href="${w.href}">${esc(w.title)}</a></${h}><p>${esc(w.dek)} ${time(w.date)}</p></li>`).join("")}</ul>`;
+
+/* ---------- case studies ---------- */
+
+const crumbs = (site, path, name) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: site.person.name, item: `${site.origin}/` },
+    { "@type": "ListItem", position: 2, name, item: site.origin + path },
+  ],
+});
+
+function trials(t) {
+  return `<table class="tr"><caption>${t.caption}</caption><tbody>${t.rows.map(([label, a, b]) => `<tr><th scope="row">${label}</th><td><span class="dots" aria-hidden="true">${Array.from({ length: b }, (_, i) => `<i class="${i < a ? "y" : "n"}"></i>`).join("")}</span>${a} of ${b}</td></tr>`).join("")}</tbody></table>`;
+}
+
+export function renderApp(site, key, dates = {}) {
+  const a = site[key], g = a.page, path = `/${key}/`, o = site.origin;
+  const graph = [
+    website(site),
+    { "@type": "WebPage", "@id": `${o}${path}#page`, url: o + path, name: g.title, description: g.description, inLanguage: "en", isPartOf: { "@id": `${o}/#website` }, ...(dates[path] ? { dateModified: dates[path] } : {}), author: { "@id": `${o}/#person` }, mainEntity: { "@id": `${o}${path}#app` } },
+    software(site, a),
+    person(site),
+    crumbs(site, path, a.name),
+  ];
+  const top = head(site, { path, title: g.title, description: g.description, image: `/img/og-${key}.jpg`, imageAlt: `${a.name}, made by Mahesh Auti`, graph });
+  const acts = key === "vortexflow"
+    ? `<a class="btn" href="${a.download}">Download VortexFlow</a><a class="btn btn-l" href="${a.repo}">Read the source</a>`
+    : `<a class="btn" href="${a.repo}">See it on GitHub</a><a class="btn btn-l" href="/#judge">Judge four agents</a>`;
+  // what the thing looks like, on the first screen
+  const shot = key === "vortexflow"
+    ? `<a class="cs-sp" href="#try" aria-label="Try the spiral on a sample desktop">${spiral({ id: "top", geo: DESK_GEO, items: windowSeats(a).map((x) => ({ ...x, tag: "span", attrs: 'aria-hidden="true"' })), hub: "<b>Try it</b>" })}</a>`
+    : `<img class="cs-shot" src="${g.window.src}" width="${g.window.width}" height="${g.window.height}" alt="${g.window.alt}">`;
+  const body = `${sunButton}
+<main id="main" class="cs cs-${key}">
+  <header class="cs-t">
+    <canvas class="sea" data-sea="${key === "vortexflow" ? "noon" : "dusk"}" data-hz=".78" data-hill=".12" data-sx=".78" data-sy=".8" data-seed="${key === "vortexflow" ? 5 : 9}" aria-hidden="true"></canvas>
+    <div class="w">
+      ${byline(site)}
+      <img src="${a.logo}" alt="" width="88" height="88">
+      <h1>${a.name}</h1>
+      <p class="lead">${a.lead}</p>
+      <p class="acts">${acts}</p>
+      ${shot}
+    </div>
+  </header>
+  <div class="w cs-b">
+    <dl class="cs-f"><div><dt>Made by</dt><dd><a href="/">Mahesh Auti</a></dd></div>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    ${key === "vortexflow" ? `<div class="cs-d" id="try">${desk(site)}</div>` : ""}
+    ${g.strip ? `<figure class="cs-i"><a href="${g.strip.src}">${stripPicture(g.strip)}</a><figcaption>The same sample sessions as a strip along the top of the screen.</figcaption></figure>` : ""}
+    <h2>${g.heading}</h2>
+    ${g.stories.map((s) => `<article class="sto" id="${s.id}">
+      <h3>${s.heading}</h3>
+      <div class="txt">
+        ${s.body.map((x) => `<p>${x}</p>`).join("\n        ")}
+        ${s.table ? trials(s.table) : ""}
+        ${s.code ? `<figure class="code"><figcaption><a href="${s.code.href}">${s.code.file}</a></figcaption><pre tabindex="0"><code>${esc(s.code.text)}</code></pre></figure>` : ""}
+        <ul class="evi">${s.links.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul>
+      </div>
+    </article>`).join("\n    ")}
+    <section class="sto lim" id="limits">
+      <h2>${g.limitsHeading}</h2>
+      <ul class="txt">${g.limits.map((x) => `<li>${x}</li>`).join("")}</ul>
+    </section>
+    <p class="cs-n">${key === "vortexflow" ? 'Next: <a href="/limbo/">how I built Limbo</a>' : 'Next: <a href="/vortexflow/">how I built VortexFlow</a>'}, or <a href="mailto:${site.person.email}">write to me</a>.</p>
+  </div>
+</main>
+${footer(site)}
+${menu(site, path)}
+<p class="vh" data-live role="status"></p>`;
+  return shell(top, body, "page");
+}
+
+/* ---------- blog and 404 ---------- */
+
+export function renderBlog(site, dates = {}) {
+  const b = site.blog, posts = byDate(site.writing), o = site.origin;
+  const graph = [
+    website(site),
+    {
+      "@type": "CollectionPage", "@id": `${o}/blog/#page`, url: `${o}/blog/`, name: b.title, description: b.description, inLanguage: "en", isPartOf: { "@id": `${o}/#website` },
+      ...(dates["/blog/"] ? { dateModified: dates["/blog/"] } : {}),
+      mainEntity: { "@type": "ItemList", itemListElement: posts.map((w, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Article", headline: w.title, url: w.href, datePublished: w.date, author: { "@id": `${o}/#person` } } })) },
+    },
+    person(site),
+    crumbs(site, "/blog/", b.heading),
+  ];
+  const top = head(site, { path: "/blog/", title: b.title, description: b.description, image: "/img/og-writing.jpg", imageAlt: "Writing by Mahesh Auti", graph });
+  return shell(top, `${sunButton}
+<main id="main" class="s s-wr bl">
+  <div class="w wr">
+    <div class="wr-h">${byline(site)}<h1>${b.heading}</h1><p>${b.lead}</p></div>
+    ${essays(posts, "h2")}
+  </div>
+</main>
+${footer(site)}
+${menu(site, "/blog/")}
+<p class="vh" data-live role="status"></p>`, "page");
 }
 
 export function render404(site) {
-  return `${head(site, {
-    title: `Not here · ${site.person.name}`,
-    robots: "noindex",
-    path: "/404.html",
-  })}
-<body>
-  ${dock(site, { nav: false, page: "404" })}
-  <main class="stage lost">
-    <h1>This page is not here.</h1>
-    <p><a href="/">Go to the home page.</a></p>
-  </main>
-  <script src="${assets["/js/theme.js"]}" defer></script>
-</body>
-</html>
-`.replace(/[ \t]+\n/g, "\n");
+  const top = head(site, { path: "/404.html", title: "Page not found, Mahesh Auti", description: "This page doesn’t exist.", image: "/img/og-home.jpg", imageAlt: "Mahesh Auti", index: false });
+  return shell(top, `${sunButton}
+<main id="main" class="nf">
+  <canvas class="sea" data-sea="night" data-hz=".72" data-hill=".1" data-sx=".9" data-sy=".25" data-seed="14" aria-hidden="true"></canvas>
+  <div class="w"><h1>Nothing but sea here</h1><p class="lead">That page doesn’t exist, or it has moved.</p><p class="acts"><a class="btn btn-l" href="/">Go to the home page</a></p></div>
+</main>
+${footer(site)}
+${menu(site, "/404.html")}
+<p class="vh" data-live role="status"></p>`, "page");
 }
-
-export { css };
