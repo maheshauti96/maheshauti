@@ -81,11 +81,24 @@ export const site = Object.freeze({
     url: "https://vortexflow.io/",
     download: "https://vortexflow.io/download/",
     repo: vf,
-    heading: "VortexFlow puts your windows around your pointer",
-    lead: "A window switcher for the Mac. Press a mouse button or a shortcut, and your open windows appear in a spiral where your pointer already is. Flick towards the one you want.",
-    body: "It switches windows, not apps, so two browser windows get two seats. It’s a native Swift app, free, MIT licensed, and sends no telemetry.",
-    demoHint: "Click or tap this desktop and the spiral opens there. The windows are samples.",
-    // Eight sample windows for the desktop on the home page. "seat" is the short label.
+    version: "2.1.0",
+    build: 6,
+    glow: 65,
+    heading: "VortexFlow",
+    lead: "VortexFlow puts your Mac windows in a spiral around your pointer. Hold a shortcut, point at a window, and release to switch.",
+    body: "Adaptive Aurora picks up colors from each app icon. Move from Slack to Finder and watch the glow and center ring shift from pink to blue.",
+    detail: "Two Chrome windows have different seats but share the same icon colors. The title in the center tells you which window you’re about to open. The glow starts at 65%. You can adjust it in Settings → Appearance.",
+    demoHint: "Hover, tap, or use the arrow keys to preview a window. Click, tap again, or press Enter to switch.",
+    film: {
+      heading: "Adaptive Aurora in motion",
+      description: "Follow the glow from Slack to Finder to Notes, then watch a few keystrokes bring up a release brief.",
+    },
+    // Icon hues sampled for the official VortexFlow demo (vortex-glass.js).
+    hues: {
+      Chrome: [45, 4, 137, 214], Cursor: [53], Notes: [48], Slack: [341, 42, 194, 155],
+      Figma: [197, 18, 148, 259], Finder: [198], Music: [352],
+    },
+    // Eight sample windows for both desktops. "seat" is the short label.
     windows: [
       { id: "plan", app: "Chrome", icon: "/img/logos/chrome.png", seat: "Plan", title: "Quarterly plan", tint: "#d9e6fb" },
       { id: "code", app: "Cursor", icon: "/img/logos/cursor.png", seat: "Layout", title: "RadialLayout.swift", tint: "#dcdff0" },
@@ -93,13 +106,13 @@ export const site = Object.freeze({
       { id: "slack", app: "Slack", icon: "/img/logos/slack.svg", seat: "#design", title: "#design-review", tint: "#ecdcf0" },
       { id: "trains", app: "Chrome", icon: "/img/logos/chrome.png", seat: "Trains", title: "Train times", tint: "#d9e6fb" },
       { id: "figma", app: "Figma", icon: "/img/logos/figma.png", seat: "Screens", title: "Onboarding screens", tint: "#f8ded3" },
-      { id: "term", app: "Terminal", icon: "/img/logos/terminal.png", seat: "Build", title: "swift build", tint: "#d6e4e2" },
+      { id: "finder", app: "Finder", icon: "/img/logos/finder.png", seat: "Files", title: "Downloads", tint: "#cce9ff" },
       { id: "music", app: "Music", icon: "/img/logos/music.png", seat: "Music", title: "Low Tide", tint: "#f8d9de" },
     ],
     page: {
       title: "VortexFlow, a macOS window switcher by Mahesh Auti",
       description:
-        "How Mahesh Auti built VortexFlow, a free, open-source window switcher for macOS: the race it lost by 3 ms, the tests that proved nothing, and the arithmetic of the spiral.",
+        "Try Adaptive Aurora in VortexFlow 2.1.0, watch the 22-second film, and see how Mahesh Auti built this free, open-source Mac window switcher.",
       facts: [
         ["Runs on", "macOS 15 or later, Apple silicon and Intel"],
         ["Price", "Free, MIT licence"],
@@ -180,7 +193,7 @@ static let startAngle: Double = -.pi / 2`,
       ],
       limitsHeading: "What it doesn’t do yet",
       limits: [
-        "The download isn’t notarized, so macOS refuses to open it the first time. You allow it once, in System Settings under Privacy &amp; Security.",
+        "The app is signed but isn’t notarized. The download page explains how to open it for the first time.",
         "If it hasn’t seen a window on an active desktop since it started, it can bring that window’s app forward, but not that exact window.",
         "Some mouse buttons never reach the Mac. Those need mapping to a shortcut in the mouse’s own software.",
       ],

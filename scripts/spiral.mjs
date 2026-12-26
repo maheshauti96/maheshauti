@@ -62,6 +62,19 @@ export function layout({ n, hub, gap, thick, step, corner = 13, pop = 9 }) {
   return { seats, x0, y0, w: x1 - x0, h: y1 - y0, cx: -x0, cy: -y0 };
 }
 
+// Match the native demo's steady icon lights and the extra colors of the
+// selected icon. Place each light at the same point as the icon on its seat.
+function light(seat, hues) {
+  const [primary, ...accents] = hues;
+  const x = seat.b.x0 + seat.mx, y = seat.b.y0 + seat.my;
+  const spots = accents.map((hue, i) => {
+    const [dx, dy] = pt(20, START + i * TAU / 3);
+    return `radial-gradient(31% 31% at ${f(50+dx)}% ${f(50+dy)}%,hsl(${hue} 88% 54% / .62),transparent)`;
+  });
+  spots.push(`radial-gradient(closest-side,hsl(${primary} 88% 54% / .94),transparent)`);
+  return `<i style="left:calc(var(--cx) + ${f(x)}px);top:calc(var(--cy) + ${f(y)}px);--hue:${primary};--focus-light:${spots.join(",")}"></i>`;
+}
+
 /**
  * @param o.id      unique suffix for filter ids
  * @param o.cls     extra class on the root
@@ -74,6 +87,9 @@ export function spiral({ id, cls = "", geo, items, hub }) {
   const view = `${f(g.x0)} ${f(g.y0)} ${f(g.w)} ${f(g.h)}`;
   const size = `viewBox="${view}" width="${f(g.w)}" height="${f(g.h)}"`;
   const shade = `<filter id="sh-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feOffset in="b" dy="7" result="o"/><feComposite in="o" in2="SourceAlpha" operator="out" result="c"/><feColorMatrix in="c" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .2  0 0 0 .4 0"/></filter>`;
+  const lights = items[0].hues
+    ? `<div class="lights" aria-hidden="true">${g.seats.map((s,i) => light(s, items[i].hues)).join("")}</div>`
+    : "";
   const under = g.seats.map((s) => `<path data-u="${s.k}" style="--dx:${f(s.dx)}px;--dy:${f(s.dy)}px" filter="url(#sh-${id})" d="${s.path}"/>`).join("");
   const over = g.seats.map((s) => `<path data-u="${s.k}" style="--dx:${f(s.dx)}px;--dy:${f(s.dy)}px" d="${s.path}"/>`).join("");
   const seats = g.seats.map((s, i) => {
@@ -82,7 +98,7 @@ export function spiral({ id, cls = "", geo, items, hub }) {
     return `<${it.tag} class="seat" data-i="${i}" draggable="false" ${it.attrs} style="${style}" data-k="${it.k}" data-t="${it.t}" data-s="${it.s}"><span class="seat-in" style="left:${f(s.mx)}px;top:${f(s.my)}px">${it.icon}<span class="seat-l">${it.label}</span></span></${it.tag}>`;
   }).join("\n");
   return `<div class="sp ${cls}" data-spiral data-n="${geo.n}" data-hub="${geo.hub}" data-gap="${geo.gap}" data-thick="${geo.thick}" data-step="${geo.step}" data-cx="${f(g.cx)}" data-cy="${f(g.cy)}" style="--w:${f(g.w)}px;--h:${f(g.h)}px;--cx:${f(g.cx)}px;--cy:${f(g.cy)}px;--hub:${geo.hub}px">
-<svg class="sp-under" ${size} aria-hidden="true"><defs>${shade}</defs>${under}</svg>
+${lights}<svg class="sp-under" ${size} aria-hidden="true"><defs>${shade}</defs>${under}</svg>
 ${seats}
 <svg class="sp-over" ${size} aria-hidden="true">${over}</svg>
 <div class="hub">${hub}<span class="hub-t" aria-hidden="true"><small data-hk></small><b data-ht></b><small data-hs></small></span></div>

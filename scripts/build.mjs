@@ -33,13 +33,23 @@ const FORBIDDEN = [
   /pbs\.twimg\.com/,
 ];
 
+const vortexflowDemo = [
+  `Version ${site.vortexflow.version} · Build ${site.vortexflow.build}`,
+  `href="${site.vortexflow.download}"`,
+  'id="try"',
+  'src="/media/vortexflow-film.mp4"',
+  'src="/media/vortexflow-film.vtt"',
+  'poster="/media/vortexflow-film-poster.jpg"',
+];
+
 const REQUIRED = {
+  "docs/vortexflow/index.html": vortexflowDemo,
   "docs/index.html": [
     `<title>${esc(`${site.person.name}, ${site.person.title} at Quattr`)}</title>`,
     esc(site.person.statement),
     esc(site.person.bio),
     site.person.email,
-    "https://vortexflow.io/",
+    ...vortexflowDemo,
     "https://github.com/maheshauti96/Limbo",
     "/img/products/vortexflow.png",
     "/img/products/limbo.svg",
@@ -65,7 +75,7 @@ function check(text, path) {
   for (const need of REQUIRED[path] ?? []) if (!text.includes(need)) failures.push(`${path}: missing ${need.slice(0, 80)}`);
   if (path.endsWith(".html")) {
     // every local file a page points at must exist
-    for (const [, url] of text.matchAll(/(?:src|href|content)="(?:https:\/\/maheshauti\.com)?(\/[^"#?]*)[^"]*"/g)) {
+    for (const [, url] of text.matchAll(/(?:src|href|poster|content)="(?:https:\/\/maheshauti\.com)?(\/[^"#?]*)[^"]*"/g)) {
       const target = join(docs, url.endsWith("/") ? `${url}index.html` : url);
       if (!existsSync(target)) failures.push(`${path}: ${url} does not exist`);
     }
@@ -131,6 +141,7 @@ function write(path, body) {
 }
 
 cpSync(join(root, "img"), join(docs, "img"), { recursive: true, filter: (src) => !/(\.DS_Store|icon-48\.png|favicon\.ico|apple-touch-icon\.png|icon\.svg)$/.test(src) });
+cpSync(join(root, "media"), join(docs, "media"), { recursive: true });
 mkdirSync(join(docs, "css"));
 mkdirSync(join(docs, "js"));
 copyFileSync(join(root, "src/site.css"), join(docs, "css/site.css"));
@@ -156,7 +167,7 @@ ${Object.keys(pages).map((path) => `  <url><loc>${site.origin}${path}</loc><last
 
 for (const path of Object.keys(html)) check(readFileSync(join(docs, path), "utf8"), `docs/${path}`);
 
-for (const dir of ["css", "js", "img", "blog", "vortexflow", "limbo"]) rmSync(join(live, dir), { recursive: true, force: true });
+for (const dir of ["css", "js", "img", "media", "blog", "vortexflow", "limbo"]) rmSync(join(live, dir), { recursive: true, force: true });
 cpSync(docs, live, { recursive: true });
 writeFileSync(ledger, `${JSON.stringify(known, null, 2)}\n`);
 

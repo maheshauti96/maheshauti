@@ -286,7 +286,7 @@ function menu() {
   function drop() { if (!press) return; clearTimeout(press.t); clearTimeout(press.r); ring.classList.remove('go'); press = null; }
   addEventListener('pointerdown', function (e) {
     if (!enabled || !ov.hidden || !e.isPrimary || e.button || e.ctrlKey || e.clientX >= doc.documentElement.clientWidth) return; // not Ctrl+click, not the scrollbar
-    if (e.target.closest('button,input,a:not(.seat),p,h1,h2,h3,h4,li,dt,dd,td,th,figcaption,[data-desk],[data-film],[data-hello]')) return;
+    if (e.target.closest('video,button,input,a:not(.seat),p,h1,h2,h3,h4,li,dt,dd,td,th,figcaption,[data-desk],[data-film],[data-hello]')) return;
     var ms = e.pointerType === 'touch' ? 500 : 230, x = e.clientX, y = e.clientY;
     press = { x: x, y: y, id: e.pointerId };
     press.r = setTimeout(function () { ring.style.transform = 'translate(' + x + 'px,' + y + 'px)'; ring.style.setProperty('--t', (ms - 90) / 1000 + 's'); ring.classList.add('go'); }, 90);
@@ -402,20 +402,100 @@ function home() {
 }
 
 /* ---- VortexFlow: a small desktop ---- */
+// One keyboard stop for the spiral. Arrow keys move between its windows.
+function aurora(sp, onSelect) {
+  var lights = $$('.lights i', sp.el);
+  function select(i) {
+    if (i < 0 || i === sp.i) return;
+    sp.set(i);
+    sp.el.style.setProperty('--hue', lights[i].style.getPropertyValue('--hue'));
+    lights.forEach(function (light, k) {
+      light.classList.toggle('on', i === k);
+      sp.seats[k].tabIndex = i === k ? 0 : -1;
+      sp.seats[k].setAttribute('aria-pressed', String(i === k));
+    });
+    if (sp.seats.includes(doc.activeElement) && doc.activeElement !== sp.seats[i]) {
+      sp.seats[i].focus({ preventScroll: true });
+    }
+    if (onSelect) onSelect(i);
+  }
+  sp.seats.forEach(function (seat, i) {
+    seat.addEventListener('focus', function () { if (seat.matches(':focus-visible')) select(i); });
+    seat.addEventListener('keydown', function (e) {
+      var n = sp.seats.length, k = e.key;
+      if (k === 'ArrowRight' || k === 'ArrowDown') select((sp.i + 1) % n);
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') select((sp.i + n - 1) % n);
+      else if (k === 'Home' || k === 'End') select(k === 'Home' ? 0 : n - 1);
+      else return;
+      e.preventDefault();
+      sp.seats[sp.i].focus({preventScroll:true});
+    });
+  });
+  return select;
+}
+
 function desktop() {
-  var desk = $('[data-desk]'), nestD = $('[data-dspiral]'), dsp = Spiral($('.sp', nestD)), wins = $$('[data-win]', desk), again = $('[data-dopen]'), dsay = $('[data-dsay]'), dpos = null, drag = null, dtouched = false, deaten = -1e4, kind = '', opened = false;
-  function scaleD() { return parseFloat(getComputedStyle(nestD).getPropertyValue('--s')) || 1; }
+  var desk = $('[data-desk]'), nestD = $('[data-dspiral]'), dsp = Spiral($('.sp', nestD)), wins = $$('[data-win]', desk), again = $('[data-dopen]'), dsay = $('[data-dsay]'), dpos = null, drag = null, deaten = -1e4, kind = '', opened = false;
+  // Leave room for a raised seat and the menu bar even on narrow screens.
+  function scaleD() {
+    return Math.min(1.06, (desk.clientWidth / 2 - 12) / (dsp.cx + 9), (desk.clientHeight * .53 - 42) / (dsp.cy + 9));
+  }
+  function centerSpiral() {
+    nestD.style.setProperty('--s', scaleD());
+    nestD.style.removeProperty('--dx0');
+    nestD.style.removeProperty('--dy0');
+    dpos = dMiddle();
+  }
   function deskAt(e) { var r = desk.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; }
   function dMiddle() { return { x: desk.clientWidth / 2, y: desk.clientHeight * .53 }; }
-  dpos = dMiddle();
-  function dIdle() { dsp.set(-1); dsp.say('', 'Pick one', ''); }
+  centerSpiral();
+  var demo = $('[data-demo]'), choices = $$('[data-preview]', demo);
+  var intensity = $('#intensity', demo), output = $('output', demo);
+  var minimal = matchMedia('(prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)');
+  var select = aurora(dsp, function (i) {
+    choices.forEach(function (btn) { btn.setAttribute('aria-pressed', String(+btn.dataset.preview === i)); });
+  });
+  var cover = $('.cs-sp');
+  if (cover) {
+    var mini = Spiral($('.sp', cover)), preview = aurora(mini);
+    mini.seats.forEach(function (seat, i) {
+      seat.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') preview(i); });
+      seat.addEventListener('click', function () { preview(i); });
+    });
+    preview(+choices[0].dataset.preview);
+  }
+  function glow() {
+    var value = minimal.matches ? 0 : intensity.valueAsNumber;
+    intensity.disabled = minimal.matches;
+    $('.vf-minimal', demo).hidden = !minimal.matches;
+    output.value = value + '%';
+    intensity.setAttribute('aria-valuetext', output.value);
+    demo.style.setProperty('--intensity', value / 100);
+    if (cover) cover.style.setProperty('--intensity', value / 100);
+  }
+  intensity.addEventListener('input', glow);
+  minimal.addEventListener('change', glow);
+  glow();
+  choices.forEach(function (btn) {
+    function show() {
+      if (nestD.classList.contains('shut')) { var m = dMiddle(); dOpen(m.x, m.y); }
+      select(+btn.dataset.preview);
+    }
+    btn.addEventListener('click', show);
+    btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(); });
+  });
+  select(+choices[0].dataset.preview);
+
   function dOpen(x, y) {
     var s = scaleD(), l = dsp.cx * s, t = dsp.cy * s, W = parseFloat(dsp.el.style.getPropertyValue('--w')) * s, H = parseFloat(dsp.el.style.getPropertyValue('--h')) * s;
-    dpos = { x: Math.min(Math.max(x, l + 6), desk.clientWidth - (W - l) - 6), y: Math.min(Math.max(y, t + 40), desk.clientHeight - (H - t) - 6) };
+    dpos = { x: Math.min(Math.max(x, l + 12), desk.clientWidth - (W - l) - 12), y: Math.min(Math.max(y, t + 46), desk.clientHeight - (H - t) - 12) };
     nestD.style.setProperty('--dx0', dpos.x + 'px'); nestD.style.setProperty('--dy0', dpos.y + 'px');
-    nestD.classList.remove('shut', 'pop'); void nestD.offsetWidth; nestD.classList.add('pop'); again.hidden = true; dIdle();
+    nestD.classList.remove('shut', 'pop'); void nestD.offsetWidth; nestD.classList.add('pop'); again.hidden = true;
+    dsay.textContent = '';
+    $('#window-help').hidden = false;
   }
   function dPick(i, keys) {
+    select(i);
     var w = wins[i], seat = dsp.seats[i];
     wins.forEach(function (o) { o.classList.toggle('front', o === w); o.style.zIndex = o === w ? '' : 1; });
     wins.forEach(function (o) { o.style.setProperty('--x', '0px'); o.style.setProperty('--y', '0px'); });
@@ -424,14 +504,17 @@ function desktop() {
     w.style.setProperty('--y', Math.min(Math.max(T, 46), desk.clientHeight - hh - 14) - T + 'px');
     $('[data-front]', desk).textContent = seat.dataset.k;
     nestD.classList.add('shut'); again.hidden = false;
+    $('#window-help').hidden = true;
     dsay.textContent = seat.dataset.t + ' is in front. Click or tap the desktop to pick another.';
     if (keys) again.focus({ preventScroll: true }); else deaten = performance.now();
   }
-  again.hidden = true; dIdle();
-  $$('.seat', nestD).forEach(function (s, i) {
-    s.addEventListener('click', function (e) { e.stopPropagation(); if (performance.now() - deaten < 350) return; dtouched = true; dPick(i, !e.detail); });
-    s.addEventListener('focus', function () { dtouched = true; if (s.matches(':focus-visible')) dsp.set(i); });
-    s.addEventListener('blur', dIdle);
+  dsp.seats.forEach(function (seat, i) {
+    seat.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.detail && performance.now() - deaten < 350) return;
+      if (e.detail && kind === 'touch' && dsp.i !== i) select(i);
+      else dPick(i, !e.detail);
+    });
   });
   // the seat under a point on the desktop, by the same sum that lights it
   function dSeat(p) { var s = scaleD(); return nestD.classList.contains('shut') ? -1 : dsp.at((p.x - dpos.x) / s, (p.y - dpos.y) / s); }
@@ -439,19 +522,18 @@ function desktop() {
     kind = e.pointerType; opened = false; // older browsers don't say on click whether it was a finger
     if (performance.now() - deaten < 400) return; // second half of a double-click
     if (kind === 'touch' || e.button > 1 || e.ctrlKey) return;
-    dtouched = true; if (e.button === 1) e.preventDefault();
+    if (e.button === 1) e.preventDefault();
     var p = deskAt(e); if (!e.button && (e.target.closest('.seat') || dSeat(p) >= 0)) return;
     opened = true; dOpen(p.x, p.y); drag = { x: e.clientX, y: e.clientY, moved: false };
   });
   desk.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch' || nestD.classList.contains('shut')) return;
-    dtouched = true;
     if (drag && !drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
     if (drag) drag.moved = true;
     var p = deskAt(e), s = scaleD(), i = dsp.at((p.x - dpos.x) / s, (p.y - dpos.y) / s, !!drag);
-    if (i < 0 && !drag) { i = dsp.seats.indexOf(doc.activeElement); if (i >= 0 && !dsp.seats[i].matches(':focus-visible')) i = -1; }
-    if (i < 0) dIdle(); else dsp.set(i);
+    select(i);
   });
+  desk.addEventListener('pointercancel', function () { drag = null; opened = false; });
   addEventListener('pointerup', function (e) {
     if (!drag) return; var d = drag; drag = null; deaten = d.moved ? performance.now() : -1e4;
     if (d.moved && dsp.i >= 0) dPick(dsp.i);
@@ -459,14 +541,28 @@ function desktop() {
   desk.addEventListener('click', function (e) {
     if (opened || performance.now() - deaten < 400) return;
     var p = deskAt(e), i = dSeat(p);
-    if (i >= 0) { dtouched = true; dPick(i); } else if (kind === 'touch') { dtouched = true; dOpen(p.x, p.y); }
+    if (i >= 0) { if (kind === 'touch' && dsp.i !== i) select(i); else dPick(i); } else if (kind === 'touch') { dOpen(p.x, p.y); }
   });
-  again.addEventListener('click', function (e) { var m = dMiddle(); dOpen(m.x, m.y); if (!e.detail) { dsp.seats[0].focus({ preventScroll: true }); dsp.set(0); } });
-  addEventListener('resize', function () { if (nestD.classList.contains('shut')) return; nestD.style.removeProperty('--dx0'); nestD.style.removeProperty('--dy0'); dpos = dMiddle(); });
-  // the first time it comes into view, let the middle name a few windows
-  if (!calm.matches) new IntersectionObserver(function (l, o) {
-    if (!l[0].isIntersecting) return; o.disconnect(); var k = 0;
-    (function lap() { if (dtouched) return; if (k > 7) { dIdle(); return; } dsp.set(k++); setTimeout(lap, 240); })();
-  }, { threshold: .7 }).observe(desk);
+  again.addEventListener('click', function (e) { var m = dMiddle(); dOpen(m.x, m.y); if (!e.detail) { dsp.seats[dsp.i].focus({ preventScroll: true }); } });
+  addEventListener('resize', centerSpiral);
+  // One short pass, stopped permanently as soon as the visitor takes over.
+  var timer, step = 1;
+  var tour = new IntersectionObserver(function (entries) {
+    clearTimeout(timer);
+    if (entries[0].intersectionRatio < .55 || calm.matches || minimal.matches) return;
+    timer = setTimeout(function advance() {
+      if (doc.hidden || calm.matches || minimal.matches) return;
+      select(+choices[step++].dataset.preview);
+      if (step < choices.length) timer = setTimeout(advance, 1250);
+      else stop();
+    }, 1250);
+  }, { threshold: .55 });
+  function stop() { clearTimeout(timer); tour.disconnect(); }
+  ['pointerdown', 'pointermove', 'focusin', 'keydown', 'click'].forEach(function (event) {
+    demo.addEventListener(event, stop, {once:true, capture:true});
+  });
+  calm.addEventListener('change', stop);
+  minimal.addEventListener('change', stop);
+  if (!calm.matches && !minimal.matches) tour.observe(desk);
 }
 })();

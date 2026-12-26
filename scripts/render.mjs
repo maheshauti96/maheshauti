@@ -175,7 +175,7 @@ function website(site) {
 function software(site, app) {
   const base = { "@type": "SoftwareApplication", "@id": `${site.origin}/${app.name.toLowerCase()}/#app`, name: app.name, author: { "@id": `${site.origin}/#person` }, image: site.origin + (app.mark ?? app.logo), description: app.lead, mainEntityOfPage: `${site.origin}/${app.name.toLowerCase()}/`, license: "https://opensource.org/license/mit", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
   return app.name === "VortexFlow"
-    ? { ...base, url: app.url, downloadUrl: app.download, applicationCategory: "UtilitiesApplication", operatingSystem: "macOS 15 or later", sameAs: [app.repo] }
+    ? { ...base, url: app.url, downloadUrl: app.download, softwareVersion: app.version, applicationCategory: "UtilitiesApplication", operatingSystem: "macOS 15 or later", sameAs: [app.repo] }
     : { ...base, url: app.repo, applicationCategory: "DeveloperApplication", operatingSystem: "macOS 15 or later" };
 }
 
@@ -231,25 +231,61 @@ const WINDOWS = {
   slack: `<p><b>Asha</b> Can we try the darker blue?</p><p><b>Dev</b> It’s on staging now.</p><p><b>Asha</b> That’s the one.</p>`,
   trains: `<p class="wn-h">Train times</p><table><tr><td>07:15</td><td>10:25</td></tr><tr><td>08:50</td><td>12:05</td></tr><tr><td>17:55</td><td>21:05</td></tr></table>`,
   figma: `<svg viewBox="0 0 200 96" aria-hidden="true"><rect x="10" y="8" width="44" height="80" rx="7" fill="#fff"/><rect x="78" y="8" width="44" height="80" rx="7" fill="#fff"/><rect x="146" y="8" width="44" height="80" rx="7" fill="#fff"/><circle cx="32" cy="36" r="11" fill="#efb06f"/><rect x="18" y="62" width="28" height="6" rx="3" fill="#2f7391"/><rect x="86" y="18" width="28" height="30" rx="4" fill="#a5cbd3"/><rect x="86" y="56" width="28" height="5" rx="2.500" fill="#c4ccd8"/><rect x="86" y="66" width="18" height="5" rx="2.500" fill="#c4ccd8"/><path d="M158 46l7 8 14-17" fill="none" stroke="#2fb457" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="154" y="66" width="28" height="6" rx="3" fill="#2f7391"/><path d="M56 48h18M124 48h18" stroke="#7f6bd6" stroke-width="2"/></svg>`,
-  term: `<pre>$ swift build\n[41/41] Linking VortexFlow\n<b>Build complete!</b>\n$ <u> </u></pre>`,
+  finder: `<p class="wn-h">Downloads</p><p>📁 Project files</p><p>📄 Release brief.pdf</p>`,
   music: `<div class="wn-m"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="6" fill="#7a566e"/><circle cx="30" cy="33" r="11" fill="#ffc46b"/><path fill="#2c345a" d="M0 36h60v18a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"/><path d="M20 42h20M24 47h12M27 52h6" stroke="#ffb866" stroke-width="2" stroke-linecap="round"/></svg><div><p class="wn-h">Low Tide</p><p>2:14</p></div></div>`,
 };
 
 const DESK_GEO = { n: 8, hub: 72, gap: 8, thick: 98, step: 9 };
-const windowSeats = (v) => v.windows.map((w) => ({ tag: "button", attrs: 'type="button"', icon: icon(w.icon, w.id === "slack" ? "ic-w" : ""), label: w.seat, tint: w.tint, k: w.app, t: w.title.replace(/\.(?=\w+$)/, "&#8203;."), s: "" }));
+const windowSeats = (v) => v.windows.map((w) => ({ tag: "button", attrs: `type="button" aria-label="${w.app}, ${w.title}"`, hues: v.hues[w.app], icon: icon(w.icon, w.id === "slack" ? "ic-w" : ""), label: w.seat, tint: w.tint, k: w.app, t: w.title.replace(/\.(?=\w+$)/, "&#8203;."), s: "" }));
+
+function release(v) {
+  return `<p class="vf-release">Version ${v.version} · Build ${v.build}</p>`;
+}
 
 function desk(site) {
   const v = site.vortexflow;
   const wins = v.windows.map((w, i) => `<div class="wn wn-${w.id}" data-win="${i}"><p class="wn-t"><i></i><i></i><i></i><span>${w.title}</span></p><div class="wn-b">${WINDOWS[w.id]}</div></div>`).join("\n");
-  return `<div class="desk" data-desk data-nosnippet>
-      <canvas class="sea" data-sea="night" data-hz=".7" data-hill=".14" data-sx=".78" data-sy=".34" data-seed="21" aria-hidden="true"></canvas>
-      <p class="dk-m" aria-hidden="true">${icon("/img/products/vortexflow.png")}<b data-front>Finder</b></p>
-      <div class="dk-w" aria-hidden="true">${wins}</div>
-      <div class="dk-s" data-dspiral role="group" aria-label="Sample windows in the VortexFlow spiral">${spiral({ id: "desk", geo: DESK_GEO, items: windowSeats(v), hub: "" })}</div>
+  const choices = ["Slack", "Finder", "Notes", "Music"].map(app => {
+    const index = v.windows.findIndex(w => w.app === app);
+    return `<button type="button" data-preview="${index}" aria-pressed="${app === "Slack"}">${icon(v.windows[index].icon)}${app}</button>`;
+  }).join("");
+  return `<div class="vf-demo" data-demo id="try">
+    <div class="vf-toolbar">
+      <div class="vf-choices" role="group" aria-label="Preview an app’s glow">${choices}</div>
+      <div class="vf-level">
+        <label for="intensity">Glow intensity <output for="intensity">${v.glow}%</output></label>
+        <input id="intensity" type="range" min="0" max="100" value="${v.glow}">
+      </div>
     </div>
-    <p class="dk-c"><button type="button" class="btn btn-l" data-dopen>Open it again</button><span data-dsay aria-live="polite">${v.demoHint}</span></p>`;
+    <p class="vf-minimal" hidden>Glow is off to respect your contrast or transparency settings.</p>
+    <div class="desk" data-desk data-nosnippet>
+      <canvas class="sea" data-sea="night" data-hz=".7" data-hill=".14" data-sx=".78" data-sy=".34" data-seed="21" aria-hidden="true"></canvas>
+      <p class="dk-m" aria-hidden="true">${icon(v.logo)}<b data-front>Finder</b></p>
+      <div class="dk-w" aria-hidden="true">${wins}</div>
+      <div class="dk-s" data-dspiral role="group" aria-label="Sample windows" aria-describedby="window-help">${spiral({ id: "desk", geo: DESK_GEO, items: windowSeats(v), hub: "" })}</div>
+    </div>
+    <div class="dk-c">
+      <button type="button" class="btn btn-l" data-dopen hidden>Reopen spiral</button>
+      <span data-dsay role="status"></span><span id="window-help">${v.demoHint}</span>
+    </div>
+  </div>`;
 }
 
+function productFilm(v) {
+  return `<section id="vf-film" aria-labelledby="vf-film-title" class="vf-film">
+    <div class="txt">
+      <p class="vf-release">Product film · 00:22</p>
+      <h3 id="vf-film-title">${v.film.heading}</h3>
+      <p>${v.film.description}</p>
+      <p><a class="lnk" href="${v.url}#film">Watch on vortexflow.io ↗</a></p>
+    </div>
+    <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="vf-film-title" poster="/media/vortexflow-film-poster.jpg">
+      <source src="/media/vortexflow-film.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="/media/vortexflow-film.vtt">
+      <a href="${v.url}#film">Watch the film on vortexflow.io</a>
+    </video>
+  </section>`;
+}
 const circle = '<svg class="ring-i" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M9 60C2 24 40 1 70 6c34 7 38 66 0 84C38 104-2 92 4 50 8 26 30 8 60 3"/></svg>';
 
 function evidence(e) {
@@ -372,15 +408,16 @@ export function renderHome(site, dates = {}) {
 
 <section class="s s-vf" id="vortexflow" data-sec="vortexflow">
   <div class="w two">
-    <h2 tabindex="-1">${v.heading}</h2>
+    <div class="vf-title">${release(v)}<h2 tabindex="-1">${v.heading}</h2><p>Adaptive Aurora</p></div>
     <div class="txt">
       <p class="lead">${v.lead}</p>
       <p>${v.body}</p>
-      <p class="acts"><a class="btn" href="/vortexflow/">How I built VortexFlow</a><a class="lnk" href="${v.url}">Get the app</a><a class="lnk" href="${v.repo}">VortexFlow source on GitHub</a></p>
+      <p class="acts"><a class="btn" href="${v.download}">Download for Mac</a><a class="lnk" href="#vf-film">Watch the film</a><a class="lnk" href="/vortexflow/">How I built it</a></p>
     </div>
   </div>
   <div class="w vf-d">
     ${desk(site)}
+    ${productFilm(v)}
   </div>
 </section>
 
@@ -482,11 +519,11 @@ export function renderApp(site, key, dates = {}) {
   ];
   const top = head(site, { path, title: g.title, description: g.description, image: `/img/og-${key}.jpg`, imageAlt: `${a.name}, made by Mahesh Auti`, graph });
   const acts = key === "vortexflow"
-    ? `<a class="btn" href="${a.download}">Download VortexFlow</a><a class="btn btn-l" href="${a.repo}">Read the source</a>`
+    ? `<a class="btn" href="${a.download}">Download for Mac</a><a class="btn btn-l" href="#try">Try Adaptive Aurora</a><a class="btn btn-l" href="#vf-film">Watch the film</a>`
     : `<a class="btn" href="${a.repo}">See it on GitHub</a><a class="btn btn-l" href="/#judge">Judge four agents</a>`;
   // what the thing looks like, on the first screen
   const shot = key === "vortexflow"
-    ? `<a class="cs-sp" href="#try" aria-label="Try the spiral on a sample desktop">${spiral({ id: "top", geo: DESK_GEO, items: windowSeats(a).map((x) => ({ ...x, tag: "span", attrs: 'aria-hidden="true"' })), hub: "<b>Try it</b>" })}</a>`
+    ? `<div class="cs-sp" role="group" aria-label="Preview Adaptive Aurora">${spiral({ id: "top", geo: DESK_GEO, items: windowSeats(a), hub: "" })}</div>`
     : `<img class="cs-shot" src="${g.window.src}" width="${g.window.width}" height="${g.window.height}" alt="${g.window.alt}">`;
   const body = `${sunButton}
 <main id="main" class="cs cs-${key}">
@@ -494,7 +531,7 @@ export function renderApp(site, key, dates = {}) {
     <canvas class="sea" data-sea="${key === "vortexflow" ? "noon" : "dusk"}" data-hz=".78" data-hill=".12" data-sx=".78" data-sy=".8" data-seed="${key === "vortexflow" ? 5 : 9}" aria-hidden="true"></canvas>
     <div class="w">
       ${byline(site)}
-      <img src="${a.logo}" alt="" width="88" height="88">
+      <img src="${a.logo}" alt="" width="88" height="88">${key === "vortexflow" ? "\n      " + release(a) : ""}
       <h1>${a.name}</h1>
       <p class="lead">${a.lead}</p>
       <p class="acts">${acts}</p>
@@ -503,7 +540,12 @@ export function renderApp(site, key, dates = {}) {
   </header>
   <div class="w cs-b">
     <dl class="cs-f"><div><dt>Made by</dt><dd><a href="/">Mahesh Auti</a></dd></div>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-    ${key === "vortexflow" ? `<div class="cs-d" id="try">${desk(site)}</div>` : ""}
+    ${key === "vortexflow" ? `<section class="cs-d">
+      <div class="two"><h2>Adaptive Aurora</h2><div class="txt"><p class="lead">${a.body}</p><p>${a.detail}</p></div></div>
+      ${desk(site)}
+      ${productFilm(a)}
+      <p class="acts vf-links"><a class="btn" href="${a.download}">Latest installer and setup</a><a class="lnk" href="${a.repo}">Browse the source on GitHub</a></p>
+    </section>` : ""}
     ${g.strip ? `<figure class="cs-i"><a href="${g.strip.src}">${stripPicture(g.strip)}</a><figcaption>The same sample sessions as a strip along the top of the screen.</figcaption></figure>` : ""}
     <h2>${g.heading}</h2>
     ${g.stories.map((s) => `<article class="sto" id="${s.id}">
