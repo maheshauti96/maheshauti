@@ -15,7 +15,7 @@ export const site = Object.freeze({
     email: "hello@maheshauti.com",
     location: "Pune, India",
     photo: { src: "/img/mahesh-natural.jpg", alt: "Mahesh Auti", width: 640, height: 640 },
-    statement: "I lead the engineering team at Quattr, and I still write the code.",
+    statement: "I lead engineering at Quattr.",
     // Third person on purpose: this is the paragraph search and AI engines quote.
     bio: "Mahesh Auti is the Acting Engineering Manager at Quattr, an AI search platform covering SEO, AEO and GEO. Mahesh leads the engineering team and stays hands-on across its core AI and product systems. Mahesh also makes two free, open-source Mac apps: VortexFlow, a window switcher, and Limbo, which puts AI agent sessions from five apps in one list. Mahesh is based in Pune, India, works remotely, and has worked in software since December 2017.",
     knowsAbout: [
@@ -43,10 +43,8 @@ export const site = Object.freeze({
   links: { x, linkedin, github },
 
   hero: {
-    paragraphs: [
-      "Quattr is an AI search platform. I was a lead software engineer there for over two years before I became acting engineering manager in August 2026. I’m in Pune, India, and work remotely.",
-      "I make two Mac apps too. VortexFlow is a window switcher, and its spiral is the menu here. Limbo shows which AI agent needs you.",
-    ],
+    line: "I still write code.",
+    summary: 'I work on AI search and build two open-source Mac apps, <a href="#vortexflow">VortexFlow</a> and <a href="#limbo">Limbo</a>.',
     // The last line of the climb, when he sits down to work.
     village: "These days I work remotely from my village.",
   },

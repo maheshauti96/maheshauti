@@ -33,6 +33,7 @@ const G = {
 const tile = (glyph, bg) =>
   `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="${bg}"/><g transform="translate(12 12)" fill="none" stroke="#fff" color="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G[glyph]}</g></svg>`;
 const icon = (src, cls = "") => `<img class="ic ${cls}" src="${src}" alt="" width="48" height="48" draggable="false">`;
+const glyph = (paths) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const mark = (state) => `<i class="mk mk-${state}" aria-hidden="true"></i>`;
 
 /* ---------- shell ---------- */
@@ -79,13 +80,30 @@ ${top}
 <body${cls ? ` class="${cls}"` : ""}>
 <a class="skip" href="#main">Skip to the content</a>
 ${body}
-<script src="${js()}" defer></script>${body.includes("data-scene") ? `\n<script src="/js/three.js?v=${version("src/three.js")}" defer></script>\n<script src="${scene()}" defer onerror="document.documentElement.classList.add('noscene')"></script>` : ""}
+<script src="${js()}" defer></script>${body.includes("data-scene") ? `
+<script>
+{
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function loadScene() {
+    if (motion.matches) return;
+    motion.removeEventListener("change", loadScene);
+    for (const url of ["/js/three.js?v=${version("src/three.js")}", "${scene()}"]) {
+      const script = document.createElement("script");
+      script.async = false;
+      script.src = url;
+      document.head.appendChild(script);
+    }
+  }
+  motion.addEventListener("change", loadScene);
+  loadScene();
+}
+</script>` : ""}
 </body>
 </html>
 `;
 
-/** The only fixed thing on any page: a small sun. It opens the menu, which is VortexFlow's spiral. */
-const sunButton = `<button class="sun" type="button" data-open data-sun aria-haspopup="dialog"><span>Menu</span></button>`;
+/** The fixed menu button. It opens the menu, which is VortexFlow's spiral. */
+const sunButton = `<button class="sun" type="button" data-open data-sun aria-haspopup="dialog">${glyph('<path d="M3 8h18M3 16h18"/>')}<span>Menu</span></button>`;
 
 /** The menu itself, kept out of sight until it is opened, and the layer it opens in. */
 function menu(site, here = "/") {
@@ -123,7 +141,7 @@ function footer(site, home) {
         <li><a href="/limbo/">Limbo</a></li>
         <li><a href="/blog/">Writing</a></li>
       </ul>
-      ${`${home ? "<p>There are no image files behind the seas. Your browser paints them, and draws the climb at the top with Three.js.</p>" : ""}
+      ${`${home ? "<p>Your browser paints the seas and draws my career climb with Three.js.</p>" : ""}
       <p><button type="button" class="tog" data-toggle aria-pressed="true">Turn off press-and-hold and the V key</button></p>`}
     </div>
   </div>
@@ -310,17 +328,32 @@ export function renderHome(site, dates = {}) {
 <main id="main">
 <section class="hero" id="top" data-sec="top">
 <div class="stage" data-village="${site.hero.village}">
-  <canvas class="sea" data-sea="noon" data-hz=".62" data-hzm=".72" data-hill=".1" data-sx=".78" data-sy=".4" data-seed="3" aria-hidden="true"></canvas>
   <canvas class="sea" data-scene aria-hidden="true"></canvas>
-  <div class="hero-c">
-    <h1 tabindex="-1"><img src="${p.photo.src}" width="56" height="56" alt="">${p.name}</h1>
-    <p class="hero-l">${p.statement}</p>
-    ${site.hero.paragraphs.map((s) => `<p class="hero-p">${s}</p>`).join("\n    ")}
-    <p class="hero-a"><a class="btn" href="mailto:${p.email}">${p.email}</a><a class="btn btn-l" rel="me noopener" href="${site.links.linkedin}">LinkedIn</a></p>
+  <header class="mast">
+    <h1 tabindex="-1"><img src="${p.photo.src}" width="44" height="44" alt="">${p.name}</h1>
+    <nav aria-label="Main"><a href="#career">Career</a><a href="#vortexflow">Apps</a><a href="#writing">Writing</a><a href="#hello">Contact</a></nav>
+  </header>
+  <div class="intro">
+    <div class="hero-c">
+      <p class="location">${glyph('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>')}${p.location}</p>
+      <p class="hero-l">${p.statement} <em>${site.hero.line}</em></p>
+      <p class="hero-p">${site.hero.summary}</p>
+    </div>
+    <div class="climb" data-climb hidden aria-live="polite" aria-atomic="true">
+      <p class="when" data-when></p>
+      <h2></h2><p class="hero-p"></p>
+      <div class="track"><input data-seek type="range" min="0" step="1" aria-label="Career step"><span aria-hidden="true"></span></div>
+    </div>
+    <p class="hero-a"><a class="btn" href="mailto:${p.email}">${glyph(G.mail)}${p.email}</a><a class="btn btn-l" rel="me noopener" href="${site.links.linkedin}">LinkedIn ${glyph('<path d="M5 19 19 5M6 5h13v13"/>')}</a></p>
   </div>
-  <div class="climb" data-climb><p class="when" data-when aria-hidden="true"></p></div>
-  <button class="cue" type="button" data-cue><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.4-5.3M7.6 3v4.1h4.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Skip to now</span></button>
-  <button class="snd" type="button" data-sound="/js/sound.js?v=${version("src/sound.js")}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor"/><path class="snd-w" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="snd-x" d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Turn on sound</span></button>
+  <div class="hero-foot">
+    <a class="explore" href="#career">${glyph('<path d="M12 3v17m-7-7 7 7 7-7"/>')}Explore my work</a>
+    <div class="player" role="group" aria-label="Career animation">
+      <button type="button" data-cue>${glyph('<path d="m7 4 13 8-13 8Z" fill="currentColor"/>')}<span>Play my journey</span></button>
+      <button type="button" data-pause aria-label="Pause animation" title="Pause animation">${glyph('<path class="stop" d="M9 5v14m6-14v14" stroke-width="3.5"/><path class="play" d="m7 4 13 8-13 8Z" fill="currentColor"/>')}</button>
+      <button type="button" class="snd" data-sound="/js/sound.js?v=${version("src/sound.js")}" title="Turn on sound">${glyph('<path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor"/><path class="snd-w" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="snd-x" d="m15.5 9.5 5 5m0-5-5 5"/>')}<span class="vh">Turn on sound</span></button>
+    </div>
+  </div>
 </div>
 </section>
 

@@ -19,10 +19,10 @@ Build and commit on the day you publish, so the dates are right.
   Limbo section and what you answer to each.
 - `scripts/render.mjs`: the pages. `scripts/spiral.mjs`: the spiral's arithmetic.
 - `src/site.css`, `src/site.js`: one stylesheet and one script for all pages.
-- `src/scene.js`: the first screen, where a cartoon you climbs your career by
-  himself, once, with a button to skip or replay. `INTRO` and `READ` set the pauses. The
-  steps come from the career list on the page, so a new job there adds a step.
-  The build joins it with these three:
+- `src/scene.js` draws the village and plays the career climb on request.
+  The slider jumps to a job and pauses. `READ` sets how long each role stays on
+  screen. The steps come from the career list on the page. The build combines
+  this script with three more files:
   - `src/mahesh.js`: his bones, and the `KIT` list of what he wears and carries at
     each job. Add a line there when you add a job.
   - `src/places.js`: the city that turns into a village behind him.
@@ -33,6 +33,11 @@ Build and commit on the day you publish, so the dates are right.
 - `src/three.js`: the parts of Three.js 0.188 that `scene.js` uses, bundled once
   with esbuild (MIT). To use another part, add it to the export list and bundle
   again. Only the home page loads it.
+- `npm run images -- --home` redraws just the two village backgrounds and the
+  home share card from the opening frame of the 3D scene. Run it after changes
+  to the scene, then rebuild. The backgrounds appear while WebGL starts and
+  stay visible if WebGL is unavailable. With reduced motion enabled at load,
+  the browser skips downloading the 3D scripts.
 - `npm run images`: redraws the share cards, the icons and the smaller portraits
   with headless Chrome. Run it after changing your title or photo, then run
   `npm run build` to copy the new images into `docs/`. Use a square

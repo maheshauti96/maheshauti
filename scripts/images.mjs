@@ -49,6 +49,36 @@ const card = ({ sea, title, line, small, art, size = 104, light = false }) => `<
 
 const p = site.person;
 
+// Capture the actual WebGL scene for link previews and the static fallback.
+const flat = readFileSync(join(root, "docs/index.html"), "utf8").match(/<ol class="st"[\s\S]*?<\/ol>/)[0].replaceAll('src="/', `src="${file("")}/`);
+const scene = (card) => `<!doctype html><html class="js"><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=block">
+<link rel="stylesheet" href="${file("src/site.css")}">
+<style>
+.stage{height:100vh;min-height:0;background:none}
+.stage canvas{transition:none}
+.st{position:absolute;top:2000px}
+.hero-c{margin-left:64px;width:565px}
+.hero h1{font-size:70px;letter-spacing:-.05em}
+.hero-l{margin-top:18px;font-size:36px;letter-spacing:-.025em;line-height:1.18}
+${card ? "" : ".stage::before,.hero-c{display:none}"}
+</style>
+<body class="home"><section class="hero"><div class="stage"><canvas class="sea" data-scene></canvas>
+<div class="hero-c"><h1>${p.name}</h1><p class="hero-l">${p.title} at Quattr, an AI search platform</p></div></div></section>${flat}
+<script>const media = window.matchMedia.bind(window); window.matchMedia = q => q.includes('reduced-motion') ? { matches: true, addEventListener() {} } : media(q)</script>
+${["three","body","mahesh","places","scene"].map((f) => `<script src="${file(`src/${f}.js`)}"></script>`).join("")}`;
+for (const [name,w,h] of [["village",1440,880],["village-phone",1080,1080]]) {
+  const png = join(tmp, name + ".png");
+  shoot(scene(false), png, w, h);
+  if (statSync(png).size < 100_000) throw new Error("WebGL scene was not painted");
+  sips("-s","format","jpeg","-s","formatOptions","65",png,"--out",join(root,`img/${name}.jpg`));
+}
+shareCard(scene(true), "og-home");
+if (process.argv.includes("--home")) {
+  rmSync(tmp, { recursive: true, force: true });
+  process.exit(0);
+}
+
 // The portrait's other sizes. sips crops from the centre.
 const photo = join(root, p.photo.src);
 copyFileSync(photo, join(root, "img/mahesh-1x1.jpg"));
@@ -56,16 +86,6 @@ sips("-c", "480", "640", photo, "--out", join(root, "img/mahesh-4x3.jpg"));
 sips("-c", "360", "640", photo, "--out", join(root, "img/mahesh-16x9.jpg"));
 sips("-Z", "128", photo, "--out", join(root, "img/mahesh-96.jpg"));
 
-// the home card is the real first screen: scene.js, standing still at the top step
-const flat = readFileSync(join(root, "docs/index.html"), "utf8").match(/<ol class="st"[\s\S]*?<\/ol>/)[0].replaceAll('src="/', `src="${file("")}/`);
-const scene = `<!doctype html><html class="js"><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=block">
-<link rel="stylesheet" href="${file("src/site.css")}">
-<style>:root{--pad:64px}.stage,.hero{width:1200px!important;height:630px!important;min-height:0!important}.st{position:absolute;top:2000px}.hero-c{width:620px}.hero h1{font-size:62px;letter-spacing:-.04em}.hero-l{font-size:36px;font-weight:680;letter-spacing:-.02em}</style>
-<body class="home"><section class="hero"><div class="stage"><canvas class="sea" data-scene></canvas>
-<div class="hero-c"><h1>${p.name}</h1><p class="hero-l">${p.title} at Quattr, an AI search platform</p></div><div class="climb" data-climb><p class="when" data-when></p></div></div></section>${flat}
-<script>window.matchMedia = () => ({ matches: true, addEventListener() {} }); window.AT_TOP = true</script><script src="${file("src/three.js")}"></script>${["body", "mahesh", "places", "scene"].map((f) => `<script src="${file(`src/${f}.js`)}"></script>`).join("")}`;
-shareCard(scene, "og-home");
 shareCard({ sea: "noon", title: "VortexFlow", line: "Your Mac windows, around<br>your pointer. A free window<br>switcher by Mahesh Auti.", small: "maheshauti.com/vortexflow", art: { src: "img/vortexflow/mark-512.png", bare: true } }, "og-vortexflow");
 shareCard({ sea: "dusk", title: "Limbo", size: 132, line: "Which AI agent is waiting for you? One list for your Mac, by Mahesh Auti.", small: "maheshauti.com/limbo", art: { src: "img/products/limbo.svg" } }, "og-limbo");
 shareCard({ sea: "noon", title: "Writing", size: 132, line: "Mahesh Auti on AI, evaluation and engineering judgment", small: "maheshauti.com/blog", art: { src: p.photo.src, round: true } }, "og-writing");
